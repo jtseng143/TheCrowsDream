@@ -10,7 +10,7 @@
       this.ngPlus = !!opts.ngPlus;
       this.mode = opts.mode || 'first';
       this.isVillage = dungeonId === 'village';
-      this.level = G.Level.build(dungeonId, { ngPlus: this.ngPlus });
+      this.level = G.Level.build(dungeonId, { ngPlus: this.ngPlus, mode: this.mode });
       this.dungeonIndex = this.isVillage ? 4 : Math.max(0, G.Dungeons.order.indexOf(dungeonId));
       this.time = 0;
       this.frozen = false;
@@ -192,6 +192,28 @@
 
       this.altarPrompt = false;
       this.prompt = '';
+
+      // story whispers, tied to distance travelled
+      for (const w of lvl.whispers) {
+        if (!w.fired && p.cx > w.x) {
+          w.fired = true;
+          this.onEvent({ type: 'whisper', text: w.text });
+        }
+      }
+
+      // memory wisps: touch to remember
+      for (const m of lvl.memories) {
+        if (m.taken) continue;
+        if (m.requiresBoss && !this.bossDefeated) continue;
+        if (Math.abs(p.cx - m.x) < 48 && Math.abs(p.cy - m.y) < 100) {
+          m.taken = true;
+          this.frozen = true;
+          this.inputEnabled = false;
+          this.onEvent({ type: 'memory', memory: m.story });
+          break;
+        }
+      }
+
       const a = lvl.altar;
       if (a && a.ready) {
         const near = Math.abs(p.cx - a.x) < 70 && p.onGround;
@@ -351,6 +373,7 @@
     draw(ctx) {
       const cam = G.FX.Camera;
       const lvl = this.level;
+      const th = lvl.dungeon.theme;
       const t = this.time;
       G.Backdrop.drawBack(ctx, lvl.dungeon, cam, t);
 
@@ -393,11 +416,33 @@
         const r = Math.max(60, p.lightRadius) * (p.dead ? 0.4 : 1);
         const g = ctx.createRadialGradient(px, py, r * 0.35, px, py, r * 2.1);
         g.addColorStop(0, 'rgba(3,2,6,0)');
-        g.addColorStop(0.4, 'rgba(3,2,6,0.30)');
-        g.addColorStop(0.72, 'rgba(3,2,6,0.72)');
-        g.addColorStop(1, 'rgba(3,2,6,0.92)');
+        g.addColorStop(0.4, 'rgba(3,2,6,0.26)');
+        g.addColorStop(0.72, 'rgba(3,2,6,0.66)');
+        g.addColorStop(1, 'rgba(3,2,6,0.9)');
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, 960, 540);
+        // untaken memories glow through the dark
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const m of lvl.memories) {
+          if (m.taken) continue;
+          const mx = m.x - cam.x + cam.ox;
+          const my = m.y + Math.sin(t * 1.25 + m.phase) * 7 - cam.y + cam.oy;
+          if (mx < -80 || mx > 1040) continue;
+          const mg = ctx.createRadialGradient(mx, my, 2, mx, my, 66);
+          mg.addColorStop(0, U.rgba('#f4ecda', 0.5));
+          mg.addColorStop(0.4, U.rgba(th.accent, 0.24));
+          mg.addColorStop(1, U.rgba(th.accent, 0));
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.arc(mx, my, 66, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(246,240,226,0.8)';
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
         if (p.hasLantern) {
           const lg = ctx.createRadialGradient(px, py, 2, px, py, r);
           lg.addColorStop(0, 'rgba(255,214,150,0.10)');

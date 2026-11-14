@@ -1,12 +1,17 @@
 {
   "name": "the-crows-dream",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "A side-scrolling elegy: defeat the Sovereign, then carry what you can back home.",
+  "description": "A hand-painted side-scrolling elegy: defeat the Sovereign, then carry what you can back home.",
   "scripts": {
     "start": "node serve.js",
-    "serve": "node serve.js 8080"
+    "serve": "node serve.js 8080",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
   },
-  "keywords": ["game", "canvas", "platformer", "roguelite", "narrative"],
+  "devDependencies": {
+    "wrangler": "^4.20.0"
+  },
+  "keywords": ["game", "canvas", "platformer", "narrative", "cloudflare"],
   "license": "MIT"
 }

@@ -68,7 +68,8 @@
           maxHealth: this.run.maxHealth,
           deaths: this.run.deaths,
           time: Math.round(this.run.time || 0),
-          legacyIndex: this.run.legacyIndex || 0
+          legacyIndex: this.run.legacyIndex || 0,
+          memories: this.run.memories || []
         },
         meta: this.meta,
         ngPlusUnlocked: this.ngPlusUnlocked
@@ -103,7 +104,8 @@
         maxHealth: 100,
         deaths: 0,
         time: 0,
-        legacyIndex: 0
+        legacyIndex: 0,
+        memories: []
       };
       this.showControls = 1;
       this.world = null;
@@ -120,7 +122,8 @@
         maxHealth: this.savedRun.maxHealth || 100,
         deaths: this.savedRun.deaths || 0,
         time: this.savedRun.time || 0,
-        legacyIndex: this.savedRun.legacyIndex || 0
+        legacyIndex: this.savedRun.legacyIndex || 0,
+        memories: this.savedRun.memories || []
       };
       this.showControls = 1;
       UI.toast('THE ROAD CONTINUES', { color: '#c9a227' });
@@ -146,7 +149,8 @@
         maxHealth: 100,
         deaths: 0,
         time: 0,
-        legacyIndex: 0
+        legacyIndex: 0,
+        memories: []
       };
       this.showControls = 1;
       this.world = null;
@@ -175,15 +179,20 @@
       this.saveGame();
       this.state = 'play';
 
+      const pages = id === 'village' ? null : G.Dungeons.get(id).intro.slice();
+      if (pages && pages[0]) {
+        pages[0].sub = G.Dungeons.get(id).chapter || pages[0].sub;
+      }
       if (id === 'village') {
         this.playCutscene([
-          { title: G.Dungeons.village.name.toUpperCase(), sub: G.Dungeons.village.epithet },
+          { title: G.Dungeons.village.name.toUpperCase(), sub: G.Dungeons.village.chapter || G.Dungeons.village.epithet },
           { text: 'The last switchback ends. Your village is smaller than you remember, and the light in the window is exactly where you left it.' },
+          { text: 'The crow leaves your shoulder at the gate and does not follow you in. It has seen this part before.' },
           { text: 'Walk to the door.' }
         ], null, { freeze: true });
         return;
       }
-      this.playCutscene(G.Dungeons.get(id).intro.slice(), () => {
+      this.playCutscene(pages, () => {
         if (this.world) this.world.frozen = false;
       }, { freeze: true });
     },
@@ -210,6 +219,7 @@
       if (e.type === 'bossStart') {
         UI.bossBar.reveal = 0;
         this.showControls = 0;
+        UI.whisper(G.Story.bossWhisper(this.run.dungeon));
       } else if (e.type === 'bossDefeated') {
         const d = G.Dungeons.get(this.run.dungeon);
         const pages = d.outro.slice();
@@ -226,6 +236,10 @@
         });
       } else if (e.type === 'altar') {
         this.openFarewell();
+      } else if (e.type === 'memory') {
+        this.openMemory(e.memory);
+      } else if (e.type === 'whisper') {
+        UI.whisper(e.text);
       } else if (e.type === 'relicTaken') {
         this.onRelicTaken(e.item);
       } else if (e.type === 'playerDeath') {
@@ -238,6 +252,32 @@
         this.finishJourney();
       }
     },
+    /* ---------------- memories ---------------- */
+
+    openMemory(memory) {
+      if (!memory) return;
+      if (this.world) {
+        this.world.frozen = true;
+        this.world.inputEnabled = false;
+      }
+      this.state = 'memory';
+      this.memory = new UI.Memory(memory, () => {
+        this.memory = null;
+        this.state = 'play';
+        if (this.world) {
+          this.world.frozen = false;
+          this.world.inputEnabled = true;
+        }
+        if (this.run) {
+          this.run.memories = this.run.memories || [];
+          if (this.run.memories.indexOf(memory.id) < 0) this.run.memories.push(memory.id);
+          this.saveGame();
+        }
+        UI.toast('MEMORY KEPT · ' + (memory.title || ''), { color: '#c9a227', life: 3 });
+        G.Audio.sfx('relic', { volume: 0.45 });
+      });
+    },
+
     /* ---------------- the farewell ---------------- */
 
     openFarewell() {
@@ -267,6 +307,9 @@
       const d = G.Dungeons.get(this.run.dungeon);
       const next = nextId ? G.Dungeons.get(nextId) : null;
       const pages = [];
+      if (itemId) {
+        pages.push({ text: G.Story.reflection(Object.keys(this.meta.left).length) });
+      }
       if (next) {
         pages.push({ title: next.name.toUpperCase(), sub: next.epithet });
         pages.push({ text: d.omen });
@@ -299,7 +342,8 @@
       const nextId = idx >= 0 && idx + 1 < order.length ? order[idx + 1] : null;
       const pages = [
         { text: item.find },
-        { text: `${item.name}. ${item.effect} It fits your hand as though it had been measured.` }
+        { text: `${item.name}. ${item.effect} It fits your hand as though it had been measured.` },
+        { text: G.Story.relicEcho(item.id) }
       ];
       if (nextId) {
         const next = G.Dungeons.get(nextId);
@@ -320,15 +364,22 @@
       const d = G.Dungeons;
       const legacy = this.run.mode === 'legacy';
       const leftCount = Object.keys(this.meta.left).length;
+      const memoryCount = (this.run.memories || []).length;
       const stats = [
         `FELL ${this.run.deaths} TIME${this.run.deaths === 1 ? '' : 'S'}   ·   ROAD WALKED ${U.formatTime(this.run.time)}`,
-        `RELICS LEFT BEHIND ${leftCount}   ·   CARRIED HOME ${this.run.items.length}`,
+        `RELICS LEFT BEHIND ${leftCount}   ·   CARRIED HOME ${this.run.items.length}   ·   MEMORIES ${memoryCount}/5`,
         legacy ? 'THE APPRENTICE WALKED IT BACKWARDS' : 'THE OLD KNIGHT CAME HOME'
       ];
+      let lines;
+      if (legacy) {
+        lines = G.Story.ngEpilogue(this.run.legacyIndex || 0);
+      } else {
+        lines = d.finaleFirst.lines.concat(G.Story.epilogue(this.meta, this.run));
+      }
       this.state = 'ending';
       this.ending = new UI.Ending({
         title: legacy ? d.finaleNG.title : d.finaleFirst.title,
-        lines: legacy ? d.finaleNG.lines : d.finaleFirst.lines,
+        lines,
         stats,
         mode: legacy ? 'legacy' : 'first'
       });
@@ -362,6 +413,7 @@
       this.farewell = null;
       this.pause = null;
       this.ending = null;
+      this.memory = null;
       this.checkSave();
       G.FX.Screen.setFade(0);
       G.FX.Screen.vignette = 0.5;
@@ -373,6 +425,7 @@
     update(dt) {
       G.Audio.tick();
       UI.updateToasts(dt);
+      UI.updateWhisper(dt);
       this.showControls = Math.max(0, this.showControls - dt * 0.06);
 
       if (G.Input.justPressed('mute')) {
@@ -403,6 +456,12 @@
             this.farewell = null;
           }
         }
+        G.FX.Screen.update(dt);
+        return;
+      }
+
+      if (this.state === 'memory') {
+        if (this.memory) this.memory.update(dt);
         G.FX.Screen.update(dt);
         return;
       }
@@ -464,7 +523,11 @@
     openPause() {
       if (!this.world) return;
       this.state = 'pause';
-      this.pause = new UI.Pause({ player: this.world.player, world: this.world });
+      this.pause = new UI.Pause({
+        player: this.world.player,
+        world: this.world,
+        memories: (this.run && this.run.memories) || []
+      });
       G.Audio.fadeMusic(0.14, 0.4);
       G.Input.consume('confirm');
       G.Input.consume('pause');
@@ -494,15 +557,17 @@
         this.ending.draw(ctx);
       } else if (this.world) {
         this.world.draw(ctx);
-        if (this.state !== 'death' && this.state !== 'pause') {
+        if (this.state !== 'death' && this.state !== 'pause' && this.state !== 'memory') {
           UI.hud.draw(ctx, this.world, this);
           UI.bossBar.draw(ctx, this.world);
         }
+        if (this.state === 'play' || this.state === 'cutscene') UI.drawWhisper(ctx);
         UI.drawToasts(ctx);
         if (this.state === 'cutscene' && this.cutscene) this.cutscene.draw(ctx);
         if (this.state === 'farewell' && this.farewell) this.farewell.draw(ctx);
         if (this.state === 'pause' && this.pause) this.pause.draw(ctx);
         if (this.state === 'death') UI.death.draw(ctx);
+        if (this.state === 'memory' && this.memory) this.memory.draw(ctx);
       }
 
       G.FX.Screen.drawOverlay(ctx);

@@ -6,12 +6,13 @@
     throne: {
       id: 'throne',
       numeral: 'V',
+      chapter: 'I · THE ORDEAL',
       name: 'The Ashen Throne',
       epithet: 'the last room of the world',
       theme: {
-        sky: ['#0d0a0d', '#2b1216'], far: '#241318', mid: '#301a1f', near: '#190f12',
-        ground: '#241a1e', edge: '#4a333b', accent: '#e2703f', glow: '#ffb15c',
-        fog: 'rgba(120,40,30,0.10)', particle: 'ember', light: '#ff9a4a'
+        sky: ['#1b1220', '#4a2630'], far: '#2a1a28', mid: '#3a2232', near: '#170f16',
+        ground: '#2a1d27', edge: '#7a5160', accent: '#e89a74', glow: '#ffd2a8',
+        fog: 'rgba(180,120,120,0.08)', particle: 'ember', light: '#ffc79a'
       },
       track: 'throne',
       hazard: 'none',
@@ -46,12 +47,13 @@
     foundry: {
       id: 'foundry',
       numeral: 'IV',
+      chapter: 'II · THE DESCENT',
       name: 'The Ember Foundry',
       epithet: 'where the kingdom made its swords',
       theme: {
-        sky: ['#170b07', '#3d150a'], far: '#2a120a', mid: '#3a1a0e', near: '#1d0d08',
-        ground: '#2b1a13', edge: '#5d3422', accent: '#ff8a3d', glow: '#ffb15c',
-        fog: 'rgba(200,80,20,0.10)', particle: 'ember', light: '#ff8a3d'
+        sky: ['#20121a', '#4a2119'], far: '#2b1720', mid: '#3d211d', near: '#1a0f12',
+        ground: '#2c1c1b', edge: '#7d4a3a', accent: '#f0a066', glow: '#ffcf9a',
+        fog: 'rgba(220,140,90,0.08)', particle: 'ember', light: '#ffb070'
       },
       track: 'foundry',
       hazard: 'fire',
@@ -84,12 +86,13 @@
     cistern: {
       id: 'cistern',
       numeral: 'III',
+      chapter: 'III · THE BELLY OF THE DEEP',
       name: 'The Sunken Cistern',
       epithet: 'the water the city drank and drowned in',
       theme: {
-        sky: ['#05141a', '#0b2b36'], far: '#0d2530', mid: '#12363f', near: '#081c24',
-        ground: '#153038', edge: '#2f5f6b', accent: '#68c6d8', glow: '#a8f0ff',
-        fog: 'rgba(30,120,150,0.12)', particle: 'bubble', light: '#8fe6ff'
+        sky: ['#0a1a20', '#1d4a52'], far: '#122c33', mid: '#1c424a', near: '#0a1b20',
+        ground: '#183840', edge: '#4f8a92', accent: '#9fe0e2', glow: '#d6fbff',
+        fog: 'rgba(120,200,210,0.08)', particle: 'bubble', light: '#a8eef0'
       },
       track: 'cistern',
       hazard: 'water',
@@ -121,12 +124,13 @@
     catacombs: {
       id: 'catacombs',
       numeral: 'II',
+      chapter: 'IV · THE UNDERWORLD',
       name: 'The Whispering Catacombs',
       epithet: 'every king\'s bones, and a few who were never kings',
       theme: {
-        sky: ['#08070e', '#12101c'], far: '#141020', mid: '#1a1526', near: '#0b0912',
-        ground: '#1d1826', edge: '#3a3350', accent: '#b9a6e0', glow: '#cbb6ff',
-        fog: 'rgba(90,70,140,0.08)', particle: 'dust', light: '#b9a6e0'
+        sky: ['#0c0a18', '#221a34'], far: '#171228', mid: '#231a38', near: '#0b0914',
+        ground: '#1e1929', edge: '#4d3f68', accent: '#c0b0ee', glow: '#e6dcff',
+        fog: 'rgba(140,120,190,0.06)', particle: 'dust', light: '#cbbfff'
       },
       track: 'catacombs',
       hazard: 'dark',
@@ -159,12 +163,13 @@
     cliffs: {
       id: 'cliffs',
       numeral: 'I',
+      chapter: 'V · THE RETURN',
       name: 'The Windward Cliffs',
       epithet: 'the last wall before home',
       theme: {
-        sky: ['#0e1728', '#4c4368'], far: '#222a44', mid: '#2b3350', near: '#121c2c',
-        ground: '#282e40', edge: '#4f586f', accent: '#d8e6ff', glow: '#eaf2ff',
-        fog: 'rgba(120,150,200,0.09)', particle: 'ash', light: '#d8e6ff'
+        sky: ['#0d1728', '#4a5878'], far: '#22304a', mid: '#334262', near: '#101a2b',
+        ground: '#26324a', edge: '#6d7ea4', accent: '#dbe7ff', glow: '#f2f7ff',
+        fog: 'rgba(150,175,215,0.08)', particle: 'ash', light: '#dfeaff'
       },
       track: 'cliffs',
       hazard: 'wind',
@@ -198,12 +203,13 @@
   const VILLAGE = {
     id: 'village',
     numeral: 'HOME',
+    chapter: 'VI · THE ELIXIR',
     name: "Crows' Rest",
     epithet: 'a village that kept a light on',
     theme: {
-      sky: ['#2b2136', '#c98a63'], far: '#4a3550', mid: '#5e4354', near: '#2a1e26',
-      ground: '#3a2c22', edge: '#6a5240', accent: '#ffd9a0', glow: '#ffd9a0',
-      fog: 'rgba(255,200,140,0.07)', particle: 'ember', light: '#ffd9a0'
+      sky: ['#33253a', '#e8ab7e'], far: '#4a3450', mid: '#63485c', near: '#2a1e26',
+      ground: '#3a2c22', edge: '#8a6a4e', accent: '#ffd9a8', glow: '#ffe6c4',
+      fog: 'rgba(255,205,160,0.07)', particle: 'ember', light: '#ffd9a0'
     },
     track: 'village'
   };
@@ -213,6 +219,8 @@
     { text: 'You are old. The armor no longer fits the man who wore it into the first war — it fits what the war left of him.' },
     { text: 'Behind you the seal holds. Ahead of you: the road home, backwards through every dungeon you ever conquered.' },
     { text: 'You cannot carry all of it. At each threshold you will leave one thing behind — because your shoulders are done, or because it is time.' },
+    { text: 'Every story of this kind begins with a call. Yours came forty years ago, and you have been pretending not to hear it.' },
+    { text: 'This is the part the songs leave out: the way back.' },
     { text: 'At the end there is a village, and a chair by a window, and someone who said she would wait.' }
   ];
 
@@ -221,6 +229,8 @@
     { text: 'Nine winters after the old man came home, the seal cracked like river ice in spring.' },
     { text: 'You are the apprentice. You have his chipped sword, his bad habits, and a road you have only heard described after too much wine.' },
     { text: 'He left things behind, all the way to the throne. He always meant for someone to follow. He was not subtle about it.' },
+    { text: 'A hero\'s journey is supposed to end at the throne. Nobody tells you what to do with the rest of your life.' },
+    { text: 'Wren has his own call. It sounds like an old man\'s cough in the next room, and a seal breaking in the dark.' },
     { text: 'Walk it the other way. Take back what he gave away. Do not stop until the Sovereign is ash twice over.' }
   ];
 
@@ -231,6 +241,7 @@
       'The crow on the gatepost does not move as you pass. It has been dreaming of you.',
       'At the door you leave your boots, your belt, and the last two things you would not give a road.',
       'She is awake. Of course she is awake. She has been awake for forty years of nights.',
+      'You have carried the war since the ash age. Somewhere between the cliffs and this gate, you set it down.',
       '"You are late," she says, and makes room.',
       'You sit. The window is warm. Outside, the kingdom goes on being safe without you, which was the whole point.'
     ]
