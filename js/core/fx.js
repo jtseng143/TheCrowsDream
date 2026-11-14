@@ -286,8 +286,9 @@
     },
 
     _grain: null,
+    _grainCtx: null,
     drawGrain(ctx) {
-      if (!this._grain) {
+      if (!this._grain || this._grainCtx !== ctx) {
         const c = document.createElement('canvas');
         c.width = 128; c.height = 128;
         const g2 = c.getContext('2d');
@@ -299,6 +300,7 @@
         }
         g2.putImageData(img, 0, 0);
         this._grain = ctx.createPattern(c, 'repeat');
+        this._grainCtx = ctx;
       }
       ctx.save();
       ctx.globalAlpha = 0.5;

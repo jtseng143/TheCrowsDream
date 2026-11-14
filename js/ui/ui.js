@@ -982,35 +982,38 @@
       ctx.moveTo(126, 122);
       ctx.quadraticCurveTo(160, 74, 192, 64);
       ctx.stroke();
-      ctx.save();
-      ctx.translate(196, 62);
-      ctx.fillStyle = '#05060a';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 16, 7.5, -0.25, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(-14, -5.5, 6.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(-19.5, -6.5);
-      ctx.lineTo(-31, -3.8);
-      ctx.lineTo(-19.5, -1);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(5, -3);
-      ctx.quadraticCurveTo(18, -24, 31, -13);
-      ctx.quadraticCurveTo(17, -9, 11, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(-2, 4);
-      ctx.quadraticCurveTo(-9, 24, -19, 28);
-      ctx.quadraticCurveTo(-8, 17, -6, 4);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(240,220,170,0.6)';
-      ctx.fillRect(-16.4, -6.6, 1.2, 1.2);
-      ctx.restore();
+      const crowSprite = G.Sprites && G.Sprites.draw(ctx, 'crow', 196, 86, 72, 72, { alpha: 0.95 });
+      if (!crowSprite) {
+        ctx.save();
+        ctx.translate(196, 62);
+        ctx.fillStyle = '#05060a';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 16, 7.5, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-14, -5.5, 6.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-19.5, -6.5);
+        ctx.lineTo(-31, -3.8);
+        ctx.lineTo(-19.5, -1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(5, -3);
+        ctx.quadraticCurveTo(18, -24, 31, -13);
+        ctx.quadraticCurveTo(17, -9, 11, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-2, 4);
+        ctx.quadraticCurveTo(-9, 24, -19, 28);
+        ctx.quadraticCurveTo(-8, 17, -6, 4);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(240,220,170,0.6)';
+        ctx.fillRect(-16.4, -6.6, 1.2, 1.2);
+        ctx.restore();
+      }
 
       // drifting feathers
       for (const f of this.feathers) {

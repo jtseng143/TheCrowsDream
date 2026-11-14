@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="post" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c0b0c"/><stop offset="0.5" stop-color="#2a2526"/><stop offset="1" stop-color="#090809"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8cf92"/><stop offset="1" stop-color="#7d6326"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff4d0" stop-opacity="0.9"/><stop offset="0.3" stop-color="#ffd27a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffab4a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="80" cy="52" rx="54" ry="48" fill="url(#glow)"/>
+  <!-- post -->
+  <path d="M76 150 L76 70 L84 70 L84 150 Z" fill="url(#post)"/>
+  <path d="M64 150 L96 150 L92 140 L68 140 Z" fill="#151213"/>
+  <path d="M70 142 L90 142" stroke="url(#gold)" stroke-opacity="0.45" stroke-width="1.4"/>
+  <!-- ornate arm -->
+  <path d="M80 72 C80 60 72 54 64 50" stroke="url(#post)" stroke-width="5" fill="none"/>
+  <path d="M64 50 C58 48 54 52 54 58" stroke="url(#gold)" stroke-opacity="0.5" stroke-width="2" fill="none"/>
+  <!-- lantern body -->
+  <g transform="translate(54 64)">
+    <path d="M-12 -6 L-9 -16 L9 -16 L12 -6 Z" fill="#221c18"/>
+    <path d="M-10 -4 L10 -4 L13 20 L-13 20 Z" fill="#1a1512"/>
+    <path d="M-10 -4 L10 -4 L12 18 L-12 18 Z" fill="#ffdf9e" fill-opacity="0.22"/>
+    <path d="M-9 -4 L-7 18 M9 -4 L7 18 M0 -4 L0 18" stroke="#3a2f25" stroke-width="1.4"/>
+    <path d="M-14 20 L14 20 L10 26 L-10 26 Z" fill="#2a221c"/>
+    <path d="M-12 -16 L-4 -24 L4 -24 L12 -16 Z" fill="#2f2620"/>
+    <path d="M0 -24 L0 -32" stroke="url(#gold)" stroke-width="1.6"/>
+    <ellipse cx="0" cy="6" rx="5" ry="8" fill="#fff1c2"/>
+    <ellipse cx="0" cy="6" rx="9" ry="13" fill="url(#glow)" opacity="0.7"/>
+  </g>
+  <!-- moths -->
+  <g fill="#fff0c0" fill-opacity="0.55">
+    <path d="M102 52 C106 48 111 50 110 55 C106 55 104 54 102 52 Z"/>
+    <path d="M116 74 C120 71 124 74 122 78 C119 77 117 76 116 74 Z"/>
+    <path d="M38 92 C34 89 31 92 33 96 C36 95 38 94 38 92 Z"/>
+  </g>
+  <ellipse cx="80" cy="150" rx="22" ry="4" fill="#000" opacity="0.4"/>
+</svg>

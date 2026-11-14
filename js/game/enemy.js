@@ -237,6 +237,49 @@
       const flash = this.flash > 0;
       const bodyCol = flash ? '#f6f2ea' : this.cfg.color;
       const pale = flash ? '#ffffff' : '#ece4d2';
+
+      // ---- hand-painted SVG creature ----
+      const spr = G.Sprites && G.Sprites.enemyName(this.type);
+      if (spr && G.Sprites.has(spr)) {
+        const feet = this.y + this.h;
+        const bob = Math.sin((time + this.t) * 1.6) * 1.4;
+        const size = this.type === 'hound' ? this.h * 2.2 : this.h * 2.05;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        // grounding shadow
+        const sh = ctx.createRadialGradient(this.cx, feet + 1, 2, this.cx, feet + 1, size * 0.32);
+        sh.addColorStop(0, 'rgba(0,0,0,0.46)');
+        sh.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sh;
+        ctx.beginPath();
+        ctx.ellipse(this.cx, feet + 1, size * 0.32, size * 0.09, 0, 0, Math.PI * 2);
+        ctx.fill();
+        const aura = ctx.createRadialGradient(this.cx, this.cy, 2, this.cx, this.cy, size * 0.55);
+        aura.addColorStop(0, U.rgba(this.cfg.color, 0.15));
+        aura.addColorStop(1, U.rgba(this.cfg.color, 0));
+        ctx.fillStyle = aura;
+        ctx.fillRect(this.cx - size * 0.55, this.cy - size * 0.55, size * 1.1, size * 1.1);
+        G.Sprites.draw(ctx, spr, this.cx, feet + bob, size, size, {
+          flip: this.facing < 0,
+          alpha: 1
+        });
+        if (flash) {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.55;
+          G.Sprites.draw(ctx, spr, this.cx, feet + bob, size, size, { flip: this.facing < 0 });
+        }
+        if (this.state === 'slamWind' || this.state === 'dashWind') {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.16 + Math.sin(time * 20) * 0.06;
+          ctx.fillStyle = this.cfg.aura || this.cfg.color;
+          ctx.beginPath();
+          ctx.ellipse(this.cx, feet, size * 0.4, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        return;
+      }
+
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.translate(this.cx, this.y + this.h);
@@ -840,6 +883,27 @@
 
       ctx.translate(cx, feet + bob);
       ctx.scale(this.facing, 1);
+
+      // ---- hand-painted SVG warden ----
+      const bossSpr = G.Sprites && G.Sprites.bossName(this.cfg.key);
+      if (bossSpr && G.Sprites.has(bossSpr)) {
+        ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        const spriteH = h * 1.12;
+        const spriteW = spriteH * 0.92;
+        ctx.globalAlpha = this.alpha * (flash ? 0.82 : 1);
+        G.Sprites.draw(ctx, bossSpr, cx, feet + bob, spriteW, spriteH, {
+          flip: this.facing < 0
+        });
+        if (flash) {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.5;
+          G.Sprites.draw(ctx, bossSpr, cx, feet + bob, spriteW, spriteH, { flip: this.facing < 0 });
+        }
+        ctx.restore();
+        return;
+      }
 
       // ---- long robe ----
       const rg = ctx.createLinearGradient(0, -h, 0, 6);

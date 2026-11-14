@@ -561,6 +561,51 @@
         ctx.ellipse(this.cx, sy - 1, 17, 4.6, 0, 0, Math.PI * 2);
         ctx.fill();
       }
+      // ---- hand-painted SVG knight (falls back to the vector art below) ----
+      if (!dead && G.Sprites && G.Sprites.knight(ctx, this, { charms: true })) {
+        const feet = this.y + this.h;
+        const atkP = this.attackTimer > 0 ? 1 - this.attackTimer / this.attackDuration() : -1;
+        if (atkP >= 0.04 && atkP <= 0.84) {
+          const t2 = U.clamp((atkP - 0.04) / 0.66, 0, 1);
+          const a0 = this.attackIndex === 2 ? -2.2 : -1.75;
+          const a1 = U.lerp(a0, this.attackIndex === 2 ? 1.05 : 0.72, U.easeOutCubic(t2));
+          ctx.save();
+          ctx.translate(this.cx, feet - 22);
+          ctx.scale(this.facing, 1);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = '#f4e7c6';
+          ctx.globalAlpha = 0.62 * (1 - t2 * 0.5);
+          ctx.lineWidth = this.attackIndex === 2 ? 3.6 : 2.4;
+          ctx.beginPath();
+          ctx.arc(2, 0, this.reach * 0.9, a0, a1);
+          ctx.stroke();
+          ctx.globalAlpha = 0.10;
+          ctx.lineWidth = this.attackIndex === 2 ? 12 : 8;
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (this.blockFlash > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, this.blockFlash * 2.2);
+          ctx.strokeStyle = '#ffe8b0';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(this.cx + this.facing * 10, feet - 24, 15, -0.9, 0.9);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (this.burnTime > 0) {
+          ctx.save();
+          ctx.globalAlpha = 0.24 + Math.sin(time * 20) * 0.14;
+          ctx.fillStyle = '#ff8a4a';
+          ctx.beginPath();
+          ctx.ellipse(this.cx, feet - 28, 14, 25, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+        return;
+      }
       ctx.translate(this.cx, this.y + this.h);
       ctx.scale(this.facing, 1);
       if (flick) ctx.globalAlpha = 0.55;

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" width="160" height="100">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3828"/><stop offset="0.5" stop-color="#2b1f16"/><stop offset="1" stop-color="#100b08"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#634c36"/><stop offset="1" stop-color="#33251a"/></linearGradient>
+  </defs>
+  <ellipse cx="80" cy="94" rx="60" ry="4" fill="#000" opacity="0.35"/>
+  <path d="M20 58 L136 58 L140 68 L16 68 Z" fill="url(#top)"/>
+  <path d="M24 68 L132 68 L128 76 L28 76 Z" fill="#22170f"/>
+  <path d="M28 76 L40 76 L36 92 M32 76 L30 92 M124 76 L116 76 L120 92 M124 76 L130 92" stroke="url(#wood)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M20 58 L136 58" stroke="#8a6a44" stroke-opacity="0.4" stroke-width="1.2"/>
+  <!-- back rest -->
+  <path d="M18 44 L28 44 L28 60 L18 60 Z M132 44 L142 44 L142 60 L132 60 Z" fill="url(#wood)"/>
+  <path d="M22 52 L114 52" stroke="#3a2a1c" stroke-width="3" opacity="0.6"/>
+  <!-- fallen leaf -->
+  <path d="M96 60 C104 56 110 58 112 64 C105 65 100 64 96 60 Z" fill="#6b5a3d" fill-opacity="0.4"/>
+</svg>

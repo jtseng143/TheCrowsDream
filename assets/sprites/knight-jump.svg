@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="c" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#423e56"/><stop offset="0.55" stop-color="#252132"/><stop offset="1" stop-color="#0d0b15"/></linearGradient>
+    <linearGradient id="m" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#fff9ea"/><stop offset="0.6" stop-color="#e6dac2"/><stop offset="1" stop-color="#b3a487"/></linearGradient>
+    <linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.5" stop-color="#d3e5ee"/><stop offset="1" stop-color="#6e8da2"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3db98"/><stop offset="1" stop-color="#96702a"/></linearGradient>
+  </defs>
+  <!-- cloak tucked and lifting -->
+  <path d="M63 66 C48 82 40 112 32 144 C48 138 56 145 67 140 C78 147 90 142 102 145 C116 150 127 143 137 147 C128 115 117 84 100 66 Z" fill="url(#c)"/>
+  <path d="M72 74 C63 94 59 119 54 141 C64 139 73 144 81 141 C91 145 101 139 110 142 C103 118 96 92 88 74 Z" fill="#171420"/>
+  <path d="M32 144 L44 131 L52 143 L63 129 L72 142 L83 128 L93 141 L104 128 L114 142 L126 131 L137 147 L132 155 L40 155 Z" fill="#0b0a11"/>
+  <path d="M117 85 C125 111 132 133 136 145" stroke="#e0ce9e" stroke-opacity="0.34" stroke-width="2" fill="none"/>
+  <!-- tucked legs -->
+  <path d="M70 118 C78 127 82 137 80 146 L95 146 C96 135 91 124 86 116 Z" fill="#1b1825"/>
+  <path d="M74 146 L96 146" stroke="#0b0a10" stroke-width="6" stroke-linecap="round"/>
+  <path d="M57 116 C50 126 47 136 49 144 L64 144 C63 135 65 125 70 118 Z" fill="#232030"/>
+  <path d="M45 144 L65 144" stroke="#0b0a10" stroke-width="5" stroke-linecap="round"/>
+  <!-- scarf -->
+  <path d="M76 59 C60 54 45 60 33 74 C48 66 62 67 75 64 Z" fill="#7a303b"/>
+  <!-- torso -->
+  <path d="M66 54 C72 48 90 49 96 56 L98 86 C89 92 73 92 64 86 Z" fill="#211d2d"/>
+  <path d="M74 52 C80 49 87 50 91 54 L93 84 C86 87 77 87 70 84 L68 55 Z" fill="#39354c"/>
+  <path d="M91 57 C94 68 95 79 93 85" stroke="#e0cf9f" stroke-opacity="0.36" stroke-width="1.5" fill="none"/>
+  <path d="M64 83 L98 85 L97 92 L65 90 Z" fill="#4b3822"/>
+  <path d="M68 85 L98 87" stroke="#d0a92c" stroke-opacity="0.5" stroke-width="1"/>
+  <path d="M92 56 C100 54 108 58 110 66 C103 70 95 68 90 63 Z" fill="#3d394c"/>
+  <!-- arm forward, sword angled up -->
+  <path d="M95 65 C102 69 104 77 101 83" stroke="#292535" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+  <g transform="rotate(-24 102 84)">
+    <rect x="99.7" y="82" width="4.2" height="8" rx="1" fill="#3a2c1d"/>
+    <rect x="95.5" y="88" width="12.6" height="2.5" rx="1.1" fill="url(#g)"/>
+    <path d="M98.7 90 L105 90 L104.2 136 L101.8 142 L99.6 136 Z" fill="url(#s)"/>
+    <path d="M101.7 91 L101.7 135" stroke="#fff" stroke-opacity="0.85" stroke-width="1"/>
+    <circle cx="101.7" cy="91" r="1.6" fill="#fff4cf"/>
+  </g>
+  <!-- head, looking up -->
+  <path d="M73 44 C72 32 85 27 93 33 C98 37 99 45 94 50 C88 55 77 53 73 48 Z" fill="#14111d"/>
+  <ellipse cx="84" cy="41" rx="9.4" ry="11.2" transform="rotate(-6 84 41)" fill="url(#m)"/>
+  <ellipse cx="78.6" cy="38.4" rx="1.5" ry="2.9" transform="rotate(-10 78.6 38.4)" fill="#0d0b11"/>
+  <ellipse cx="87.6" cy="39.2" rx="1.5" ry="2.9" transform="rotate(-10 87.6 39.2)" fill="#0d0b11"/>
+  <path d="M81 45 C83 46 86 46 88 45" stroke="#8d8069" stroke-opacity="0.65" stroke-width="0.9" fill="none"/>
+  <path d="M76 34 C81 29 89 30 93 35" stroke="#fff8e7" stroke-opacity="0.6" stroke-width="1.1" fill="none"/>
+  <!-- wind feathers -->
+  <path d="M46 96 C34 92 27 96 22 102" stroke="#cfc3a8" stroke-opacity="0.25" stroke-width="1.2" fill="none"/>
+  <path d="M41 110 C31 108 26 112 22 117" stroke="#cfc3a8" stroke-opacity="0.18" stroke-width="1" fill="none"/>
+</svg>

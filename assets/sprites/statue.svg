@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200" width="160" height="200">
+  <defs>
+    <linearGradient id="stone" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#5c5754"/><stop offset="0.45" stop-color="#333030"/><stop offset="1" stop-color="#100f10"/></linearGradient>
+    <linearGradient id="shadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1818"/><stop offset="1" stop-color="#070607"/></linearGradient>
+  </defs>
+  <ellipse cx="80" cy="194" rx="48" ry="6" fill="#000" opacity="0.35"/>
+  <path d="M46 194 L52 174 L108 174 L114 194 Z" fill="url(#stone)"/>
+  <path d="M54 174 L106 174 L102 160 L58 160 Z" fill="#403b3a"/>
+  <path d="M52 194 L108 194" stroke="#6d6764" stroke-opacity="0.4" stroke-width="1.4"/>
+  <!-- robed figure -->
+  <path d="M58 160 C58 126 66 98 80 82 C94 98 102 126 102 160 Z" fill="url(#stone)"/>
+  <path d="M64 158 C64 130 70 106 80 94 C90 106 96 130 96 158 Z" fill="url(#shadow)"/>
+  <path d="M65 156 C70 132 74 112 80 102" stroke="#8a827c" stroke-opacity="0.25" stroke-width="1.4" fill="none"/>
+  <!-- head -->
+  <ellipse cx="80" cy="82" rx="11" ry="13" fill="#4a4542"/>
+  <ellipse cx="80" cy="84" rx="8.4" ry="10" fill="#161314"/>
+  <ellipse cx="77" cy="82" rx="1.4" ry="2.6" fill="#d8cfb4" fill-opacity="0.35"/>
+  <ellipse cx="83" cy="82" rx="1.4" ry="2.6" fill="#d8cfb4" fill-opacity="0.35"/>
+  <!-- sword down the front -->
+  <path d="M80 108 L80 152" stroke="#0b0a0b" stroke-width="5"/>
+  <path d="M80 106 L80 150" stroke="#5e5854" stroke-opacity="0.55" stroke-width="1.2"/>
+  <path d="M74 108 L86 108" stroke="#7a6a44" stroke-width="2.4"/>
+  <path d="M80 152 L76 158 L80 162 L84 158 Z" fill="#3e3632"/>
+  <!-- crown / halo -->
+  <path d="M66 68 L72 56 L78 66 L80 50 L82 66 L88 56 L94 68" fill="none" stroke="#7d6d4c" stroke-opacity="0.5" stroke-width="2"/>
+  <!-- worn carving -->
+  <path d="M48 180 L112 180" stroke="#151313" stroke-width="2"/>
+  <g stroke="#0f0e0e" stroke-width="1.2" fill="none" opacity="0.6">
+    <path d="M58 186 L66 182 M94 182 L102 186 M74 188 L80 184 M86 184 L92 188"/>
+  </g>
+</svg>

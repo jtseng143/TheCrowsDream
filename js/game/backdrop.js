@@ -519,6 +519,65 @@
     }
   };
   const Backdrop = {
+    /** Cinematic prologue / interlude backdrop used when no world exists. */
+    drawDream(ctx, time, theme) {
+      const th = Object.assign({}, theme || {
+        sky: ['#141726', '#3a3040'], far: '#222033', mid: '#2e2a3c', near: '#0b0a10',
+        accent: '#c9a227', glow: '#ffe4b0', fog: 'rgba(180,160,210,0.07)'
+      });
+      th.far = U.mix(th.far, th.sky[1], 0.4);
+      th.mid = U.mix(th.mid, '#05060a', 0.25);
+      sky(ctx, th);
+      stars(ctx, time, 0.7);
+      celestial(ctx, 'cliffs', th, time);
+      rays(ctx, th.accent, time, 3);
+      ridge(ctx, H * 0.72, 56, 0.0031, time * 0.006, th.far, 36);
+      ridgeRim(ctx, H * 0.72, 56, 0.0031, time * 0.006, U.rgba(th.accent, 0.22), 0.5, 36);
+      fogBand(ctx, H * 0.6, 140, th.fog);
+      ridge(ctx, H * 0.82, 40, 0.0045, 1.7 + time * 0.004, th.mid, 30);
+      ridgeRim(ctx, H * 0.82, 40, 0.0045, 1.7 + time * 0.004, U.rgba(th.accent, 0.15), 0.4, 30);
+      fogBand(ctx, H * 0.74, 130, U.rgba(th.accent, 0.04));
+      driftingMotes(ctx, time, th.accent, 26, 0.2);
+
+      // The throne, far off, and the long road back.
+      const hz = H * 0.82;
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = U.mix(th.near, '#000', 0.35);
+      ctx.beginPath();
+      ctx.moveTo(0, hz);
+      for (let x = 0; x <= W; x += 30) {
+        ctx.lineTo(x, hz - Math.sin(x * 0.009) * 6 - Math.sin(x * 0.021) * 3);
+      }
+      ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 0.4;
+      ctx.fillStyle = U.rgba(th.accent, 0.4);
+      ctx.beginPath();
+      ctx.moveTo(W * 0.5 - 62, hz - 10);
+      ctx.lineTo(W * 0.5 - 44, hz - 92);
+      ctx.lineTo(W * 0.5 + 44, hz - 92);
+      ctx.lineTo(W * 0.5 + 62, hz - 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 0.75;
+      ctx.fillStyle = U.rgba(th.glow, 0.55);
+      ctx.beginPath();
+      ctx.arc(W * 0.5, hz - 108, 6 + Math.sin(time * 1.8) * 1.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // A crow on the near ridge, watching the road.
+      if (G.Sprites) G.Sprites.draw(ctx, 'crow', 128, H - 28, 54, 54, { alpha: 0.72 });
+      // Rift glow at the horizon.
+      if (G.Sprites) G.Sprites.draw(ctx, 'rift', W * 0.5, hz - 30, 34, 62, { alpha: 0.22, composite: 'lighter' });
+
+      const g = ctx.createLinearGradient(0, H * 0.66, 0, H);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, U.rgba(th.near, 0.9));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, H * 0.66, W, H * 0.34);
+    },
+
     drawBack(ctx, dungeon, cam, time) {
       const base = dungeon.theme;
       const th = Object.assign({}, base);

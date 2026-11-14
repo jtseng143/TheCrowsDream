@@ -303,6 +303,15 @@
   const BY_ID = {};
   ALL.forEach(it => { BY_ID[it.id] = it; });
 
+  // Hand-painted SVG relic icons, with the original vector icons as fallback.
+  ALL.forEach((it) => {
+    const original = it.icon;
+    it.icon = function (ctx, s, t) {
+      if (G.Sprites && G.Sprites.draw(ctx, 'item-' + it.id, s * 0.5, s, s, s)) return;
+      return original.call(this, ctx, s, t);
+    };
+  });
+
   G.Items = {
     ALL,
     BY_ID,

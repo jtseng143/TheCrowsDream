@@ -6,7 +6,7 @@ const root = __dirname + '/..';
 const out = path.join(root, 'dist');
 
 const FILES = ['index.html', '_headers', '.nojekyll'];
-const DIRS = ['css', 'js'];
+const DIRS = ['css', 'js', 'assets'];
 
 function rm(dir) {
   if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });

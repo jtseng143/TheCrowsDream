@@ -45,17 +45,18 @@
       window.addEventListener('blur', () => { self.keys = Object.create(null); });
 
       const toLocal = (ev) => {
-        const r = canvas.getBoundingClientRect();
         const t = ev.touches ? ev.touches[0] : ev;
+        if (G.Gfx && G.Gfx.toLogical) return G.Gfx.toLogical(t.clientX, t.clientY);
+        const r = canvas.getBoundingClientRect();
         return {
-          x: (t.clientX - r.left) / r.width * canvas.width,
-          y: (t.clientY - r.top) / r.height * canvas.height
+          x: (t.clientX - r.left) / r.width * 960,
+          y: (t.clientY - r.top) / r.height * 540
         };
       };
-      canvas.addEventListener('pointermove', (e) => {
+      window.addEventListener('pointermove', (e) => {
         const p = toLocal(e); self.pointer.x = p.x; self.pointer.y = p.y;
       });
-      canvas.addEventListener('pointerdown', (e) => {
+      window.addEventListener('pointerdown', (e) => {
         const p = toLocal(e); self.pointer.x = p.x; self.pointer.y = p.y;
         self.pointer.down = true; self.pointer.pressed = true; self.anyPressed = true;
       });

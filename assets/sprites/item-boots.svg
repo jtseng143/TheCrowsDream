@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="leather" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6873"/><stop offset="1" stop-color="#16333a"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fe6ff" stop-opacity="0.2"/><stop offset="0.5" stop-color="#c7f6ff" stop-opacity="0.8"/><stop offset="1" stop-color="#8fe6ff" stop-opacity="0.2"/></linearGradient>
+  </defs>
+  <g fill="url(#leather)" stroke="#5f8d95" stroke-opacity="0.4" stroke-width="1">
+    <path d="M12 18 L27 18 L27 34 L36 40 L36 48 L12 48 Z"/>
+    <path d="M34 18 L49 18 L49 34 L56 40 L56 48 L34 48 Z"/>
+  </g>
+  <g fill="none" stroke="url(#water)" stroke-width="1.6">
+    <path d="M8 44 C14 38 22 50 30 44 C38 38 46 50 56 44"/>
+    <path d="M10 38 C16 32 24 44 32 38 C40 32 48 44 58 38" stroke-opacity="0.5"/>
+  </g>
+  <path d="M16 24 L25 24 M16 30 L25 30 M38 24 L47 24 M38 30 L47 30" stroke="#9fc4ca" stroke-opacity="0.35" stroke-width="1.2"/>
+</svg>

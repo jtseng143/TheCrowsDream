@@ -2,7 +2,7 @@
   "name": "the-crows-dream",
   "version": "2.0.0",
   "private": true,
-  "description": "A hand-painted side-scrolling elegy: defeat the Sovereign, then carry what you can back home.",
+  "description": "A hand-painted side-scrolling elegy, rendered through WebGPU with SVG sprite art: defeat the Sovereign, then carry what you can back home.",
   "scripts": {
     "start": "node serve.js",
     "serve": "node serve.js 8080",
@@ -13,6 +13,6 @@
   "devDependencies": {
     "wrangler": "^4.20.0"
   },
-  "keywords": ["game", "canvas", "platformer", "narrative", "cloudflare"],
+  "keywords": ["game", "webgpu", "hd", "svg", "platformer", "narrative", "cloudflare"],
   "license": "MIT"
 }

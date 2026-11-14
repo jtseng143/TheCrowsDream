@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <radialGradient id="aura" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#8be4f2" stop-opacity="0.4"/><stop offset="0.55" stop-color="#3e7a99" stop-opacity="0.16"/><stop offset="1" stop-color="#1c3b52" stop-opacity="0"/></radialGradient>
+    <radialGradient id="orb" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#3a2f52"/><stop offset="0.6" stop-color="#141022"/><stop offset="1" stop-color="#07050c"/></radialGradient>
+    <radialGradient id="eye" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#f7f2e6"/><stop offset="0.7" stop-color="#cfc3d8"/><stop offset="1" stop-color="#7b7189"/></radialGradient>
+    <radialGradient id="iris" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#bff4ff"/><stop offset="0.65" stop-color="#4a8fa8"/><stop offset="1" stop-color="#173044"/></radialGradient>
+  </defs>
+  <ellipse cx="80" cy="90" rx="66" ry="62" fill="url(#aura)"/>
+  <!-- tendrils -->
+  <g stroke-linecap="round" fill="none">
+    <path d="M62 80 C42 82 28 98 22 124" stroke="#346077" stroke-width="2.4" stroke-opacity="0.7"/>
+    <path d="M58 92 C38 98 28 116 24 138" stroke="#2b5063" stroke-width="2" stroke-opacity="0.55"/>
+    <path d="M66 100 C54 112 48 130 46 148" stroke="#264858" stroke-width="1.8" stroke-opacity="0.45"/>
+    <path d="M98 80 C120 82 134 98 140 124" stroke="#346077" stroke-width="2.4" stroke-opacity="0.7"/>
+    <path d="M102 92 C122 98 132 116 136 138" stroke="#2b5063" stroke-width="2" stroke-opacity="0.55"/>
+    <path d="M94 100 C106 112 112 130 114 148" stroke="#264858" stroke-width="1.8" stroke-opacity="0.45"/>
+    <path d="M72 66 C58 54 44 52 30 58" stroke="#5d8ea3" stroke-width="1.6" stroke-opacity="0.55"/>
+    <path d="M88 66 C102 54 116 52 130 58" stroke="#5d8ea3" stroke-width="1.6" stroke-opacity="0.55"/>
+  </g>
+  <!-- orb -->
+  <circle cx="80" cy="78" r="34" fill="url(#orb)"/>
+  <circle cx="80" cy="78" r="34" fill="none" stroke="#7fb8c9" stroke-opacity="0.4" stroke-width="1.4"/>
+  <path d="M54 64 C62 52 76 46 90 48" stroke="#a8dce8" stroke-opacity="0.3" stroke-width="2" fill="none"/>
+  <!-- inner rings -->
+  <ellipse cx="80" cy="78" rx="26" ry="28" fill="none" stroke="#c9a227" stroke-opacity="0.16" stroke-width="1"/>
+  <ellipse cx="80" cy="78" rx="21" ry="24" fill="none" stroke="#8fe0f0" stroke-opacity="0.2" stroke-width="0.8"/>
+  <!-- eye -->
+  <ellipse cx="82" cy="76" rx="15" ry="20" fill="url(#eye)"/>
+  <ellipse cx="82" cy="77" rx="8" ry="12" fill="url(#iris)"/>
+  <ellipse cx="82" cy="77" rx="3.4" ry="7" fill="#0a1822"/>
+  <circle cx="78.6" cy="70" r="2.6" fill="#eafcff" fill-opacity="0.9"/>
+  <path d="M68 62 C74 55 82 52 90 54" stroke="#fff" stroke-opacity="0.4" stroke-width="1.2" fill="none"/>
+  <!-- lashes -->
+  <g stroke="#d8d0e0" stroke-opacity="0.5" stroke-width="0.9">
+    <path d="M67 66 L62 62 M69 60 L66 55 M74 55 L73 49 M96 66 L101 62 M94 60 L97 55 M89 55 L90 49"/>
+  </g>
+  <!-- orbit motes -->
+  <circle cx="44" cy="54" r="2" fill="#9fe8f4" fill-opacity="0.6"/>
+  <circle cx="118" cy="62" r="1.6" fill="#9fe8f4" fill-opacity="0.5"/>
+  <circle cx="110" cy="34" r="1.2" fill="#d9fbff" fill-opacity="0.55"/>
+  <circle cx="50" cy="32" r="1.2" fill="#d9fbff" fill-opacity="0.45"/>
+</svg>

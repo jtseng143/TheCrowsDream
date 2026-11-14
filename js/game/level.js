@@ -261,6 +261,19 @@
     drawWall(ctx, level, cam, time) {
       const th = level.dungeon.theme;
       for (const p of level.props) {
+        if (p.type === 'banner' && G.Sprites) {
+          if (G.Sprites.draw(ctx, 'banner', p.x + p.w / 2, p.y + p.h, p.w + 10, p.h + 6, { alpha: 0.95 })) continue;
+        }
+        if (p.type === 'statue' && G.Sprites) {
+          const h = p.h || 96;
+          if (G.Sprites.draw(ctx, 'statue', p.x + h * 0.2, p.y + h + 2, h * 0.62, h * 1.08, { alpha: 0.8 })) continue;
+        }
+        if (p.type === 'throne' && G.Sprites) {
+          if (G.Sprites.draw(ctx, 'throne', p.x, p.y + 3, 172, 172, { alpha: 0.95 })) continue;
+        }
+        if (p.type === 'gate' && G.Sprites) {
+          if (G.Sprites.draw(ctx, 'gate', p.x + 24, p.y + 2, 160, 190, { alpha: 0.9 })) continue;
+        }
         if (p.type === 'banner') {
           ctx.save();
           ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -602,6 +615,24 @@
 
     drawForeProps(ctx, level, cam, time) {
       for (const p of level.props) {
+        // Hand-painted SVG props replace the larger silhouettes.
+        if (p.type === 'tree' && G.Sprites) {
+          const s = p.s || 1;
+          if (G.Sprites.draw(ctx, 'tree', p.x, p.y + 3, 176 * s, 194 * s)) continue;
+        }
+        if (p.type === 'lamp' && G.Sprites) {
+          if (G.Sprites.draw(ctx, 'lantern', p.x, p.y + 4, 58, 96)) continue;
+        }
+        if (p.type === 'bench' && G.Sprites) {
+          if (G.Sprites.draw(ctx, 'bench', p.x, p.y + 2, 82, 52)) continue;
+        }
+        if (p.type === 'well' && G.Sprites) {
+          if (G.Sprites.draw(ctx, 'well', p.x, p.y + 3, 104, 104)) continue;
+        }
+        if (p.type === 'urn' && G.Sprites) {
+          const bob = Math.sin(time * 1.6 + p.bob) * 1.2;
+          if (G.Sprites.draw(ctx, 'urn', p.x, p.y + bob + 2, 34, 34)) continue;
+        }
         if (p.type === 'house') {
           const x = p.x, y = p.y, w = p.w, h = p.h;
           const wallTop = y - h;
@@ -872,22 +903,26 @@
         ctx.arc(m.x, y, 78, 0, Math.PI * 2);
         ctx.fill();
         // feather
-        ctx.save();
-        ctx.translate(m.x, y);
-        ctx.rotate(Math.sin(time * 0.9 + m.phase) * 0.2 - 0.4);
-        ctx.fillStyle = 'rgba(244,240,230,0.92)';
-        ctx.beginPath();
-        ctx.moveTo(0, -18);
-        ctx.quadraticCurveTo(9, -2, 3, 16);
-        ctx.quadraticCurveTo(-2, -1, 0, -18);
-        ctx.fill();
-        ctx.strokeStyle = U.rgba(th.accent, 0.7);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(0, -17);
-        ctx.lineTo(1.5, 15);
-        ctx.stroke();
-        ctx.restore();
+        if (!(G.Sprites && G.Sprites.draw(ctx, 'memory', m.x, y + 22, 34, 44, {
+          composite: 'lighter'
+        }))) {
+          ctx.save();
+          ctx.translate(m.x, y);
+          ctx.rotate(Math.sin(time * 0.9 + m.phase) * 0.2 - 0.4);
+          ctx.fillStyle = 'rgba(244,240,230,0.92)';
+          ctx.beginPath();
+          ctx.moveTo(0, -18);
+          ctx.quadraticCurveTo(9, -2, 3, 16);
+          ctx.quadraticCurveTo(-2, -1, 0, -18);
+          ctx.fill();
+          ctx.strokeStyle = U.rgba(th.accent, 0.7);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, -17);
+          ctx.lineTo(1.5, 15);
+          ctx.stroke();
+          ctx.restore();
+        }
         // orbit motes
         for (let i = 0; i < 3; i++) {
           const a = time * (0.6 + i * 0.2) + m.phase + i * 2.1;
@@ -912,6 +947,20 @@
         ctx.beginPath();
         ctx.arc(s.x, s.y - 46, s.active ? 84 : 40, 0, Math.PI * 2);
         ctx.fill();
+        if (G.Sprites && G.Sprites.draw(ctx, 'shrine', s.x, s.y + 3, 74, 82, {
+          alpha: s.active ? 1 : 0.66
+        })) {
+          if (s.active) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = U.rgba(th.glow, 0.16 + Math.sin(time * 3) * 0.05);
+            ctx.beginPath();
+            ctx.arc(s.x, s.y - 48, 30, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          continue;
+        }
         ctx.fillStyle = 'rgba(16,14,14,0.95)';
         ctx.fillRect(s.x - 15, s.y - 16, 30, 16);
         ctx.fillRect(s.x - 9, s.y - 34, 18, 20);
@@ -965,6 +1014,11 @@
       ctx.beginPath();
       ctx.ellipse(a.x, a.y - 51, 14, 4, 0, 0, Math.PI * 2);
       ctx.fill();
+      if (G.Sprites) {
+        G.Sprites.draw(ctx, 'altar', a.x, a.y + 4, 122, 116, {
+          alpha: a.ready ? 1 : 0.82
+        });
+      }
       if (a.ready && a.relic && !a.taken) {
         const bob = Math.sin(time * 1.7) * 5;
         ctx.save();

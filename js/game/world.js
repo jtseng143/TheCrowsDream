@@ -375,6 +375,7 @@
       const lvl = this.level;
       const th = lvl.dungeon.theme;
       const t = this.time;
+      if (G.Gfx) G.Gfx.setMood(th, { bloom: lvl.dark ? 0.7 : 0.52, grain: 1, strength: lvl.dark ? 0.26 : 0.36 });
       G.Backdrop.drawBack(ctx, lvl.dungeon, cam, t);
 
       ctx.save();

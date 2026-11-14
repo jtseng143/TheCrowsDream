@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" width="200" height="220">
+  <defs>
+    <linearGradient id="bark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a211d"/><stop offset="0.5" stop-color="#17110f"/><stop offset="1" stop-color="#0a0707"/></linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#20261f"/><stop offset="0.6" stop-color="#111510"/><stop offset="1" stop-color="#070908"/></linearGradient>
+    <radialGradient id="moss" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#5c6a45" stop-opacity="0.25"/><stop offset="1" stop-color="#5c6a45" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="100" cy="214" rx="52" ry="7" fill="#000" opacity="0.35"/>
+  <path d="M90 214 C84 176 82 140 88 104 L104 100 C112 140 112 178 116 214 Z" fill="url(#bark)"/>
+  <path d="M96 160 C84 158 74 164 68 176 C78 172 88 174 96 178 Z" fill="#14100e"/>
+  <path d="M104 144 C118 138 132 142 140 154 C128 150 116 152 106 160 Z" fill="#14100e"/>
+  <g stroke="#181310" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M98 112 C74 92 58 76 48 50"/>
+    <path d="M102 112 C126 92 144 78 156 54"/>
+    <path d="M100 100 C96 80 92 62 94 40"/>
+    <path d="M78 84 C72 68 62 58 50 50"/>
+    <path d="M126 84 C136 68 146 60 158 54"/>
+  </g>
+  <g fill="url(#leaf)">
+    <ellipse cx="100" cy="38" rx="46" ry="28"/>
+    <ellipse cx="54" cy="52" rx="34" ry="22"/>
+    <ellipse cx="148" cy="56" rx="36" ry="23"/>
+    <ellipse cx="74" cy="28" rx="26" ry="18"/>
+    <ellipse cx="128" cy="30" rx="28" ry="18"/>
+    <ellipse cx="100" cy="66" rx="40" ry="20"/>
+  </g>
+  <ellipse cx="86" cy="40" rx="30" ry="20" fill="url(#moss)"/>
+  <g stroke="#6f6850" stroke-opacity="0.16" stroke-width="1.2" fill="none">
+    <path d="M60 62 C78 52 100 48 124 54 M74 36 C90 28 110 28 126 36 M48 58 C60 50 72 48 84 50"/>
+  </g>
+  <path d="M100 214 L100 196" stroke="#0c0908" stroke-width="6"/>
+</svg>

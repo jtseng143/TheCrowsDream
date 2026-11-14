@@ -544,22 +544,26 @@
     /* ---------------- draw ---------------- */
 
     draw() {
-      const ctx = this.ctx;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, W, H);
+      // Paint into the 2x HD scene. WebGPU (or the 2D fallback) presents it.
+      const ctx = G.Gfx ? G.Gfx.beginFrame() : this.ctx;
+      if (!ctx) return;
       ctx.fillStyle = '#050505';
       ctx.fillRect(0, 0, W, H);
 
       if (this.state === 'title') {
+        G.Gfx && G.Gfx.setMood(G.Dungeons.get('cliffs').theme, { bloom: 0.42, grain: 0.8 });
         UI.title.draw(ctx, this);
-      } else if (this.ending) {
+      } else {
         if (this.world) this.world.draw(ctx);
-        this.ending.draw(ctx);
-      } else if (this.world) {
-        this.world.draw(ctx);
-        if (this.state !== 'death' && this.state !== 'pause' && this.state !== 'memory') {
-          UI.hud.draw(ctx, this.world, this);
-          UI.bossBar.draw(ctx, this.world);
+        else if (this.state === 'cutscene' || this.state === 'ending' || this.state === 'memory') {
+          G.Backdrop.drawDream(ctx, this.cutscene ? this.cutscene.time || 0 : (G.Gfx && G.Gfx.time) || 0, G.Dungeons.get('cliffs').theme);
+        }
+
+        if (this.world) {
+          if (this.state !== 'death' && this.state !== 'pause' && this.state !== 'memory' && this.state !== 'ending') {
+            UI.hud.draw(ctx, this.world, this);
+            UI.bossBar.draw(ctx, this.world);
+          }
         }
         if (this.state === 'play' || this.state === 'cutscene') UI.drawWhisper(ctx);
         UI.drawToasts(ctx);
@@ -568,6 +572,7 @@
         if (this.state === 'pause' && this.pause) this.pause.draw(ctx);
         if (this.state === 'death') UI.death.draw(ctx);
         if (this.state === 'memory' && this.memory) this.memory.draw(ctx);
+        if (this.state === 'ending' && this.ending) this.ending.draw(ctx);
       }
 
       G.FX.Screen.drawOverlay(ctx);
@@ -613,6 +618,7 @@
     try {
       Game.update(dt);
       Game.draw();
+      if (G.Gfx) G.Gfx.present(dt);
     } catch (err) {
       console.error(err);
     }
@@ -623,7 +629,8 @@
   function boot() {
     const canvas = document.getElementById('game');
     if (!canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: false });
+    G.Gfx.init(canvas);
+    const ctx = G.Gfx.sceneCtx || canvas.getContext('2d', { alpha: false });
     if (!ctx) {
       if (window.__bootError) window.__bootError('Canvas 2D is not available in this browser.');
       return;
@@ -635,6 +642,8 @@
       if (window.__bootError) window.__bootError(err.message || String(err));
       return;
     }
+    // SVG sprites stream in; vector art is shown until each one is decoded.
+    if (G.Sprites) G.Sprites.load();
     window.addEventListener('keydown', startAudio);
     window.addEventListener('pointerdown', startAudio);
     window.addEventListener('blur', () => { last = 0; });
@@ -643,6 +652,10 @@
     // test / debug hooks
     window.__CROWS = {
       game: Game,
+      gfx: G.Gfx,
+      sprites: G.Sprites,
+      get renderer() { return G.Gfx ? G.Gfx.mode : 'none'; },
+      get spriteCount() { return G.Sprites ? G.Sprites.loaded : 0; },
       jump(id, opts) {
         opts = opts || {};
         Game.run = {
