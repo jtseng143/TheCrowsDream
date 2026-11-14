@@ -32,6 +32,7 @@
       },
       intro: [
         { title: 'THE ASHEN THRONE', sub: 'the last room of the world' },
+        { text: 'The last stair is long, and empty, and you take it slowly — the way you have learned to take everything at the end.' },
         { text: 'He is already waiting. He has been waiting since the first crow.' },
         { text: 'You have carried every relic you own up these stairs. That was the plan: spend everything, and be empty at the end.' },
         { text: 'The Sovereign laughs when he sees how old you are. He stops laughing when you do not slow down.' }

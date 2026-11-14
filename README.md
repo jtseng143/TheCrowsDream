@@ -40,6 +40,10 @@ Click or press any key on the black card to enable audio. `M` mutes.
 
 Menus accept arrows, `Enter`, and the mouse.
 
+### The approach
+
+A new run begins on the long processional stair *before* the Ashen Throne, not in the boss arena. Gold runes along the floor teach movement, jumping, striking, guarding, dashing and drinking, and three straw effigies let you practise the three-hit chain without dying. The tutorial stays out of the way once each lesson is learned, and a frail wraith at the end of the approach lets you read a real attack telegraph before the Sovereign. Skipping or walking past a lesson simply advances it; the training never blocks progress.
+
 ---
 
 ## Deploying to Cloudflare
@@ -122,7 +126,7 @@ Shrines restore you fully, refill your draughts, and become your respawn point.
 
 ## Structure of a run
 
-1. **The Ashen Throne** — *The Ordeal.* A single arena, a three-phase Sovereign, and every relic you own. A farewell.
+1. **The Ashen Throne** — *The Ordeal.* A long processional training approach, then a single arena, a three-phase Sovereign, and every relic you own. A farewell.
 2. **The Ember Foundry** — *The Descent.* Lava basins, cinder hounds, Bellows the Cinder Warden.
 3. **The Sunken Cistern** — *The Belly of the Deep.* Flooded floors; the Drowned Choir.
 4. **The Whispering Catacombs** — *The Underworld.* Darkness, watchers, the Pale Mourner.
@@ -139,10 +143,12 @@ New Game + (unlocked by finishing the first journey) starts you as the apprentic
 
 Inspired by the painted minimalism of *Gris* and the atmospheric silhouette work of *Hollow Knight*:
 
+- **Watercolour first.** Broad translucent pigment washes, pigment granulation, torn paper texture, pooled corners and soft wet edges sit over the whole painting. The WebGPU pass adds low-frequency paper mottling; the Canvas2D fallback bakes a paper/pigment overlay so the style survives without a GPU.
+- **Large landscapes, intricate architecture.** Each zone now opens onto a painted vista — mountain ranges, cloud seas, ruined aqueducts and a distant citadel — with colossal gothic halls, rose windows, pointed arches and processional stairs authored as SVG layers in `assets/sprites/`.
+- **Readable combat.** Every enemy announces its attack with a colour-coded expanding ring, a rotating warning ring, a direction/target line, an explicit `! CHARGE / ! SHOT / ! CAST` label, and a health bar. Boss wind-ups also print their name (`SLAM`, `VOLLEY`, `DASH`, `SUMMON`, `SWEEP`) above the boss and in the HUD. Wind-up windows were lengthened so the tell can be seen, and hitting an enemy during a wind-up interrupts it.
 - **Silhouette-first characters.** The knight is a dark cloak with a pale, expressionless mask and two ink-slit eyes; a crow rides on the shoulder. Enemies are tapered wraiths, lean hounds, slender archers and floating eyes, each with a single pale focal point.
-- **Soft, layered depth.** Every zone is built from gradient skies, three ridges of silhouetted architecture fading into fog, light shafts, drifting motes and a near-black foreground. Nothing uses hard brick textures; terrain is painted with rim light, strata and moss.
 - **Zone palettes as emotion.** Ember dusk for the throne, amber for the foundry, teal for the cistern, violet night for the catacombs, moonlit blue for the cliffs, peach dawn for home.
-- **Minimal UI.** Thin lines, small caps, wide tracking, no boxes. Health and stamina are drawn as light, not bars in frames.
+- **Minimal UI.** Thin lines, small caps, wide tracking, no boxes. Health and stamina are drawn as light, not bars in frames. The training card is a torn parchment strip rather than a modal.
 - **Motion.** Cloth trails, afterimages, additive slash arcs, embers, drips, swaying grass, letterboxed chapter cards and memory vignettes.
 
 ---

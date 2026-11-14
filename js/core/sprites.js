@@ -11,11 +11,13 @@
     'knight-idle', 'knight-run', 'knight-jump', 'knight-fall',
     'knight-attack', 'knight-guard', 'knight-dash', 'knight-hurt',
     'apprentice-idle', 'apprentice-run',
-    'wraith', 'hound', 'archer', 'watcher',
+    'wraith', 'hound', 'archer', 'watcher', 'dummy',
     'sovereign', 'bellows', 'choir', 'mourner', 'gale',
     'altar', 'shrine', 'crow', 'lantern', 'tree', 'gate',
     'statue', 'throne', 'well', 'bench', 'banner', 'urn',
     'feather', 'memory', 'rift',
+    'architecture-hall', 'architecture-ruins', 'landscape-mountains',
+    'arch-gothic', 'rose-window',
     'item-blade', 'item-shield', 'item-mantle', 'item-boots',
     'item-lantern', 'item-vial', 'item-feather'
   ];
@@ -158,7 +160,7 @@
     },
 
     enemyName(type) {
-      return ({ wraith: 'wraith', hound: 'hound', archer: 'archer', watcher: 'watcher' })[type] || null;
+      return ({ wraith: 'wraith', hound: 'hound', archer: 'archer', watcher: 'watcher', dummy: 'dummy' })[type] || null;
     },
 
     propName(type) {

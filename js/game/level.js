@@ -28,8 +28,10 @@
       const dungeon = (id === 'village') ? G.Dungeons.village : G.Dungeons.get(id);
       const rng = U.rng(hashStr(id) ^ (opts.seed || 0) ^ (opts.ngPlus ? 0x9e3779b9 : 0));
       const isVillage = id === 'village';
-      const chambers = isVillage ? 1 : dungeon.chambers;
-      const width = isVillage ? 1800 : (chambers - 1) * CHAMBER_W + ARENA_W;
+      const isThrone = id === 'throne';
+      const TRAIN_W = 1500;
+      const chambers = isVillage ? 1 : (isThrone ? 2 : dungeon.chambers);
+      const width = isVillage ? 1800 : (isThrone ? TRAIN_W + ARENA_W : (chambers - 1) * CHAMBER_W + ARENA_W);
       const level = {
         id, dungeon,
         mode: opts.mode || 'first',
@@ -38,6 +40,8 @@
         isVillage,
         dark: !!dungeon.dark,
         hazard: dungeon.hazard || 'none',
+        training: false,
+        trainingSteps: [],
         platforms: [], hazards: [], updrafts: [], decor: [], props: [],
         enemySpawns: [], shrines: [], chambers: [], gate: null,
         altar: null, bossSpawn: null, memories: [], whispers: [],
@@ -51,17 +55,27 @@
       if (isVillage) { this._buildVillage(level, rng); return level; }
 
       const theme = dungeon.theme;
-      for (let c = 0; c < chambers; c++) {
-        const start = c * CHAMBER_W;
-        const isBoss = c === chambers - 1;
-        const end = isBoss ? width : start + CHAMBER_W;
-        level.chambers.push({ start, end, boss: isBoss });
-        if (isBoss) this._buildArena(level, dungeon, start, end, rng);
-        else this._buildChamber(level, dungeon, start, end, rng, c);
-        level.shrines.push({
-          x: start + (isBoss ? 92 : 64),
-          y: GROUND_Y, active: false, lit: 0
-        });
+      if (isThrone) {
+        level.training = level.mode !== 'legacy';
+        level.chambers.push({ start: 0, end: TRAIN_W, boss: false, training: true });
+        this._buildApproach(level, dungeon, 0, TRAIN_W, rng);
+        level.shrines.push({ x: 64, y: GROUND_Y, active: false, lit: 0 });
+        level.chambers.push({ start: TRAIN_W, end: width, boss: true });
+        this._buildArena(level, dungeon, TRAIN_W, width, rng);
+        level.shrines.push({ x: TRAIN_W + 92, y: GROUND_Y, active: false, lit: 0 });
+      } else {
+        for (let c = 0; c < chambers; c++) {
+          const start = c * CHAMBER_W;
+          const isBoss = c === chambers - 1;
+          const end = isBoss ? width : start + CHAMBER_W;
+          level.chambers.push({ start, end, boss: isBoss });
+          if (isBoss) this._buildArena(level, dungeon, start, end, rng);
+          else this._buildChamber(level, dungeon, start, end, rng, c);
+          level.shrines.push({
+            x: start + (isBoss ? 92 : 64),
+            y: GROUND_Y, active: false, lit: 0
+          });
+        }
       }
 
       level.props.push({ type: 'banner', x: 40, y: GROUND_Y - 210, w: 44, h: 170, color: theme.accent });
@@ -76,7 +90,7 @@
         if (memory) {
           let mx = width * 0.42;
           if (id === 'throne') {
-            mx = 700;
+            mx = 1500 + 420;
           } else {
             const chamber = level.chambers.length > 1 ? level.chambers[1] : level.chambers[0];
             mx = chamber.start + (chamber.end - chamber.start) * 0.52;
@@ -129,6 +143,84 @@
       level.altar = null;
     },
 
+    _buildApproach(level, dungeon, start, end, rng) {
+      const th = dungeon.theme;
+      const gapA = start + 560;
+      const gapB = start + 980;
+      const gapW = 84;
+      // A long, safe processional stair: the last quiet walk before the throne.
+      level.platforms.push(makePlatform(start, GROUND_Y, gapA - start, 220, 'stone'));
+      level.platforms.push(makePlatform(gapA + gapW, GROUND_Y, gapB - (gapA + gapW), 220, 'brick'));
+      level.platforms.push(makePlatform(gapB + gapW, GROUND_Y, end - (gapB + gapW), 220, 'stone'));
+      // shallow catch-basins instead of lethal pits
+      level.platforms.push(makePlatform(gapA - 2, GROUND_Y + 58, gapW + 4, 150, 'basin'));
+      level.platforms.push(makePlatform(gapB - 2, GROUND_Y + 58, gapW + 4, 150, 'basin'));
+
+      level.platforms.push(makePlatform(start + 390, GROUND_Y - 96, 118, 16, 'ledge'));
+      level.platforms.push(makePlatform(start + 860, GROUND_Y - 118, 104, 16, 'ledge'));
+      level.platforms.push(makePlatform(start + 1210, GROUND_Y - 86, 126, 16, 'ledge'));
+
+      // architecture / processional decoration
+      for (const ax of [start + 150, start + 620, start + 1080, start + 1410]) {
+        level.props.push({ type: 'arch', x: ax, y: GROUND_Y + 4, w: 286, h: 372, phase: rng() * 6.28 });
+      }
+      level.props.push({ type: 'window', x: start + 350, y: GROUND_Y - 250, w: 154, h: 154, phase: rng() * 6.28 });
+      level.props.push({ type: 'window', x: start + 900, y: GROUND_Y - 266, w: 172, h: 172, phase: rng() * 6.28 });
+      level.props.push({ type: 'banner', x: start + 84, y: GROUND_Y - 238, w: 40, h: 182, color: th.accent });
+      level.props.push({ type: 'banner', x: start + 1360, y: GROUND_Y - 238, w: 40, h: 182, color: th.accent });
+      level.props.push({ type: 'statue', x: start + 300, y: GROUND_Y - 96, h: 96 });
+      level.props.push({ type: 'statue', x: start + 1180, y: GROUND_Y - 96, h: 96 });
+      for (const tx of [start + 220, start + 500, start + 780, start + 1040, start + 1300, start + 1460]) {
+        level.props.push({ type: 'torch', x: tx, y: GROUND_Y - 190, phase: rng() * 6.28 });
+      }
+
+      // training effigies (they never strike back)
+      for (const dx of [start + 700, start + 1120, start + 1280]) {
+        level.enemySpawns.push({ x: dx, y: GROUND_Y - 40, type: 'dummy', champ: 0 });
+      }
+      // one frail wraith after the guard/dash lesson, so real telegraphs can be practised
+      level.enemySpawns.push({ x: start + 1360, y: GROUND_Y - 40, type: 'wraith', champ: 0, frail: true });
+
+      level.spawn = { x: start + 86, y: GROUND_Y - 60 };
+      level.trainingSteps = [
+        {
+          id: 'move', x: start + 96, key: 'A / D', title: 'MOVE',
+          body: 'A / D or the arrow keys — walk the last road.',
+          hint: 'Walk a few steps', action: 'move'
+        },
+        {
+          id: 'jump', x: start + 330, key: 'SPACE', title: 'JUMP',
+          body: 'SPACE to leap. The Feather grants a second jump.',
+          hint: 'Jump once', action: 'jump'
+        },
+        {
+          id: 'strike', x: start + 650, key: 'J / Z', title: 'STRIKE',
+          body: 'Strike the effigy; three hits chain into a heavy third.',
+          hint: 'Hit the training effigy', action: 'attack'
+        },
+        {
+          id: 'guard', x: start + 1100, key: 'K / X', title: 'GUARD',
+          body: 'Hold K. The Shield turns aside most blows.',
+          hint: 'Raise your guard', action: 'guard'
+        },
+        {
+          id: 'dash', x: start + 1200, key: 'L / SHIFT', title: 'DASH',
+          body: 'Dash through danger. It costs stamina.',
+          hint: 'Dash once', action: 'dash'
+        },
+        {
+          id: 'heal', x: start + 1290, key: 'H / Q', title: 'DRAUGHT',
+          body: 'Drink from the Vial to mend wounds.',
+          hint: 'Take a draught if you are hurt', action: 'heal'
+        },
+        {
+          id: 'boss', x: start + 1440, key: '→', title: 'THE SOVEREIGN',
+          body: 'Read the ring and the attack name before you answer.',
+          hint: 'Cross the threshold when ready', action: 'gate'
+        }
+      ];
+    },
+
     _buildArena(level, dungeon, start, end, rng) {
       const gateX = start + 132;
       level.gate = { x: gateX, y: 0, w: 22, h: GROUND_Y, closed: false, anim: 0 };
@@ -144,6 +236,10 @@
       level.props.push({ type: 'banner', x: end - 300, y: GROUND_Y - 232, w: 36, h: 196, color: dungeon.theme.accent });
       level.props.push({ type: 'banner', x: end - 356, y: GROUND_Y - 232, w: 36, h: 196, color: dungeon.theme.accent });
       level.props.push({ type: 'throne', x: end - 150, y: GROUND_Y });
+      level.props.push({ type: 'arch', x: start + 230, y: GROUND_Y + 4, w: 286, h: 380, alpha: 0.22, phase: rng() * 6.28 });
+      level.props.push({ type: 'arch', x: end - 430, y: GROUND_Y + 4, w: 300, h: 400, alpha: 0.22, phase: rng() * 6.28 });
+      level.props.push({ type: 'window', x: start + 520, y: GROUND_Y - 280, w: 166, h: 166, phase: rng() * 6.28 });
+      level.props.push({ type: 'window', x: end - 640, y: GROUND_Y - 280, w: 166, h: 166, phase: rng() * 6.28 });
       for (let i = 0; i < 6; i++) {
         level.props.push({ type: 'rubble', x: gateX + U.rand(rng, 20, end - gateX - 120), y: GROUND_Y, s: U.rand(rng, 8, 22) });
       }
@@ -219,6 +315,25 @@
         });
       }
 
+      // intricate gothic architecture between the practical props
+      let archX = start + 110 + U.rand(rng, 0, 70);
+      while (archX < end - 90) {
+        const ah = U.rand(rng, 300, 392);
+        level.props.push({
+          type: 'arch', x: archX, y: GROUND_Y + 4,
+          w: ah * 0.7, h: ah, alpha: 0.18 + rng() * 0.1, phase: rng() * 6.28
+        });
+        if (rng() < 0.55) {
+          level.props.push({
+            type: 'window', x: archX + U.rand(rng, -30, 30), y: GROUND_Y - U.rand(rng, 238, 286),
+            w: U.rand(rng, 128, 172), h: 0, phase: rng() * 6.28
+          });
+          const wp = level.props[level.props.length - 1];
+          wp.h = wp.w;
+        }
+        archX += U.rand(rng, 290, 410);
+      }
+
       const bones = U.randInt(rng, 2, 5);
       for (let i = 0; i < bones; i++) {
         level.props.push({
@@ -261,6 +376,19 @@
     drawWall(ctx, level, cam, time) {
       const th = level.dungeon.theme;
       for (const p of level.props) {
+        if ((p.type === 'arch' || p.type === 'window') &&
+            (p.x < cam.x - 420 || p.x > cam.x + 1380)) continue;
+        if (p.type === 'arch' && G.Sprites) {
+          if (G.Sprites.draw(ctx, 'arch-gothic', p.x, p.y + 2, p.w, p.h, { alpha: p.alpha || 0.26 })) continue;
+        }
+        if (p.type === 'window' && G.Sprites) {
+          const wg = ctx.createRadialGradient(p.x, p.y + p.h * 0.5, 2, p.x, p.y + p.h * 0.5, p.w * 0.8);
+          wg.addColorStop(0, 'rgba(255,205,140,0.10)');
+          wg.addColorStop(1, 'rgba(255,205,140,0)');
+          ctx.fillStyle = wg;
+          ctx.fillRect(p.x - p.w, p.y - p.h * 0.4, p.w * 2, p.h * 1.8);
+          if (G.Sprites.draw(ctx, 'rose-window', p.x, p.y + p.h, p.w, p.h, { alpha: 0.52 })) continue;
+        }
         if (p.type === 'banner' && G.Sprites) {
           if (G.Sprites.draw(ctx, 'banner', p.x + p.w / 2, p.y + p.h, p.w + 10, p.h + 6, { alpha: 0.95 })) continue;
         }
@@ -935,6 +1063,46 @@
       }
     },
 
+    drawTrainingMarks(ctx, level, cam, time) {
+      if (!level.training || !level.trainingSteps || !level.trainingSteps.length) return;
+      for (const step of level.trainingSteps) {
+        if (step.done && step.id !== level.trainingFocus) continue;
+        if (step.x < cam.x - 90 || step.x > cam.x + 1060) continue;
+        const active = step.id === level.trainingFocus;
+        const pulse = 0.5 + 0.5 * Math.sin(time * 2.6);
+        const a = active ? 0.85 : 0.26;
+        const y = GROUND_Y - 24;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = a * (0.55 + pulse * 0.45);
+        const g = ctx.createRadialGradient(step.x, y, 2, step.x, y, active ? 54 : 34);
+        g.addColorStop(0, 'rgba(255,233,176,0.28)');
+        g.addColorStop(1, 'rgba(255,233,176,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(step.x, y, active ? 54 : 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(241,214,147,0.75)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(step.x, y, 12 + pulse * 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(step.x, y - 6);
+        ctx.lineTo(step.x + 6, y);
+        ctx.lineTo(step.x, y + 6);
+        ctx.lineTo(step.x - 6, y);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.globalAlpha = a;
+        ctx.font = '700 8.5px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#f3e6c8';
+        ctx.fillText(step.key, step.x, y - 20);
+        ctx.restore();
+      }
+    },
+
     drawShrines(ctx, level, cam, time) {
       const th = level.dungeon.theme;
       for (const s of level.shrines) {
@@ -1066,6 +1234,7 @@
       this.drawTerrain(ctx, level, cam, time);
       this.drawHazards(ctx, level, cam, time);
       this.drawForeProps(ctx, level, cam, time);
+      this.drawTrainingMarks(ctx, level, cam, time);
       this.drawMemories(ctx, level, cam, time);
       this.drawShrines(ctx, level, cam, time);
       this.drawAltar(ctx, level, cam, time);

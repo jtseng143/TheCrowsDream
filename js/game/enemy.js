@@ -7,8 +7,11 @@
     wraith: { hp: 46, w: 24, h: 38, speed: 58, dmg: 12, color: '#b9a6e0', behavior: 'lunge' },
     hound:  { hp: 54, w: 36, h: 24, speed: 130, dmg: 14, color: '#c96a3f', behavior: 'charge' },
     archer: { hp: 36, w: 20, h: 36, speed: 46, dmg: 11, color: '#8fb3c9', behavior: 'shoot' },
-    watcher:{ hp: 32, w: 28, h: 28, speed: 40, dmg: 10, color: '#cbb6ff', behavior: 'orb' }
+    watcher:{ hp: 32, w: 28, h: 28, speed: 40, dmg: 10, color: '#cbb6ff', behavior: 'orb' },
+    dummy:  { hp: 120, w: 26, h: 40, speed: 0, dmg: 0, color: '#c9a27a', behavior: 'dummy' }
   };
+
+  const WINDUP = { hound: 0.64, wraith: 0.58, archer: 0.82, watcher: 0.74 };
 
   class Enemy {
     constructor(spawn, world) {
@@ -38,6 +41,20 @@
       this.hitPlayerCd = 0;
       this.chargeDir = 0;
       this.homeY = this.y;
+      this.homeX = this.x;
+      this.dummy = this.type === 'dummy';
+      this.frail = !!spawn.frail;
+      this.aimPoint = null;
+      this.playerDist = 999;
+      if (this.dummy) {
+        this.maxHealth = 120;
+        this.health = 120;
+        this.dmg = 0;
+      } else if (this.frail) {
+        this.maxHealth = Math.max(12, Math.round(this.maxHealth * 0.55));
+        this.health = this.maxHealth;
+        this.dmg = Math.max(3, Math.round(this.dmg * 0.5));
+      }
     }
 
     get cx() { return this.x + this.w / 2; }
@@ -48,6 +65,11 @@
       opts = opts || {};
       this.health -= dmg;
       this.flash = 0.14;
+      if (!this.dummy && (this.state === 'windup' || this.state === 'aim' || this.state === 'cast')) {
+        this.state = 'idle';
+        this.attackCd = Math.max(this.attackCd, 0.8);
+        this.aimPoint = null;
+      }
       this.stun = Math.max(this.stun, opts.stun || 0.22);
       const dir = this.cx < fromX ? -1 : 1;
       this.vx += dir * (opts.knock || 90);
@@ -78,6 +100,22 @@
       this.hitPlayerCd = Math.max(0, this.hitPlayerCd - dt);
       if (this.dead) {
         this.deadTimer += dt;
+        if (this.dummy) {
+          if (this.deadTimer > 2.1) {
+            this.dead = false;
+            this.deadTimer = 0;
+            this.health = this.maxHealth;
+            this.flash = 0;
+            this.x = this.homeX;
+            this.y = this.homeY;
+            this.vx = 0; this.vy = 0;
+            G.FX.Particles.burst(this.cx, this.cy, 16, {
+              colors: ['#e6c88f', '#fff3d0', this.cfg.color], speedMin: 20, speedMax: 120,
+              lifeMin: 0.3, lifeMax: 0.9, sizeMin: 1, sizeMax: 2.6
+            });
+          }
+          return;
+        }
         this.vy += 300 * dt;
         this.y += this.vy * dt;
         return;
@@ -90,7 +128,16 @@
       if (!p || p.dead) { this.vx *= Math.pow(0.05, dt); return; }
       const dx = p.cx - this.cx;
       const dist = Math.abs(dx);
+      this.playerDist = dist;
       const dir = dx > 0 ? 1 : -1;
+
+      if (this.dummy) {
+        this.facing = dir;
+        this.vx = 0;
+        this.vy = 0;
+        return;
+      }
+
       if (this.stun <= 0 && Math.abs(dx) > 6) this.facing = dir;
       const spd = this.cfg.speed * (world.ngPlus ? 1.12 : 1);
       const aggro = 460;
@@ -120,7 +167,7 @@
           this.vx = U.approach(this.vx, dist < aggro ? dir * spd : 0, 700 * dt);
           if (dist < 150 && this.attackCd <= 0) {
             this.state = 'windup';
-            this.stateTimer = 0.42;
+            this.stateTimer = WINDUP.hound;
             G.Audio.sfx('ui', { pitch: 1.6, volume: 0.5 });
           }
         }
@@ -142,7 +189,8 @@
           this.y += Math.sin(this.t * 2) * 20 * dt;
           if (dist < 200 && this.attackCd <= 0) {
             this.state = 'windup';
-            this.stateTimer = 0.36;
+            this.stateTimer = WINDUP.wraith;
+            G.Audio.sfx('ui', { pitch: 0.6, volume: 0.45 });
           }
         } else {
           this.vx = U.approach(this.vx, 0, 120 * dt);
@@ -156,9 +204,13 @@
         this.vy += 1500 * dt;
         if (dist < aggro && this.attackCd <= 0) {
           this.state = 'aim';
-          this.stateTimer = 0.55;
+          this.stateTimer = WINDUP.archer;
           this.attackCd = 2.3;
+          this.aimPoint = { x: p.cx, y: p.cy };
           G.Audio.sfx('ui', { pitch: 0.9 });
+        }
+        if (this.state === 'aim') {
+          this.aimPoint = { x: p.cx, y: p.cy };
         }
         if (this.state === 'aim' && this.stateTimer <= 0) {
           this.state = 'idle';
@@ -168,6 +220,11 @@
             x: sx, y: sy, vx: Math.cos(ang) * 330, vy: Math.sin(ang) * 330,
             r: 4, dmg: this.dmg, life: 3, color: '#cfe3ee', enemy: true, type: 'arrow'
           });
+          G.FX.Particles.burst(sx, sy, 10, {
+            colors: ['#fff8dc', '#cfe3ee'], speedMin: 30, speedMax: 150,
+            angle: ang, spread: 0.8, lifeMin: 0.1, lifeMax: 0.35, sizeMin: 1, sizeMax: 2.4
+          });
+          this.aimPoint = null;
           G.Audio.sfx('swing', { pitch: 1.6, volume: 0.5 });
         }
         if (dist < 90) this.vx = U.approach(this.vx, -dir * spd, 500 * dt);
@@ -180,10 +237,15 @@
           if (this.attackCd <= 0) {
             this.attackCd = 2.8;
             this.state = 'cast';
-            this.stateTimer = 0.5;
+            this.stateTimer = WINDUP.watcher;
+            this.aimPoint = { x: p.cx, y: p.cy };
+            G.Audio.sfx('ui', { pitch: 1.45, volume: 0.35 });
           }
         } else {
           this.vx = U.approach(this.vx, 0, 80 * dt);
+        }
+        if (this.state === 'cast') {
+          this.aimPoint = { x: p.cx, y: p.cy };
         }
         if (this.state === 'cast' && this.stateTimer <= 0) {
           this.state = 'idle';
@@ -192,6 +254,11 @@
             r: 7, dmg: this.dmg, life: 4.2, color: '#cbb6ff', enemy: true,
             type: 'orb', homing: 0.9, target: p
           });
+          G.FX.Particles.burst(this.cx, this.cy, 14, {
+            colors: ['#e6d6ff', '#cbb6ff'], speedMin: 20, speedMax: 150,
+            lifeMin: 0.2, lifeMax: 0.6, sizeMin: 1.4, sizeMax: 3.2
+          });
+          this.aimPoint = null;
           G.Audio.sfx('roar', { pitch: 2.2, volume: 0.3 });
         }
       }
@@ -231,6 +298,154 @@
         }
       }
     }
+    _tellInfo() {
+      if (this.dummy) return null;
+      const t = this.type;
+      if (t === 'hound') {
+        if (this.state === 'windup') {
+          return { color: '#ff8a3c', label: 'CHARGE', kind: 'line', t: 1 - this.stateTimer / WINDUP.hound };
+        }
+        if (this.state === 'charge') return { color: '#ffc06a', label: 'CHARGING', active: true, kind: 'line', t: 1 };
+      } else if (t === 'wraith') {
+        if (this.state === 'windup') {
+          return { color: '#d9b8ff', label: 'DASH', kind: 'line', t: 1 - this.stateTimer / WINDUP.wraith };
+        }
+        if (this.state === 'dash') return { color: '#eedcff', label: 'DASHING', active: true, kind: 'line', t: 1 };
+      } else if (t === 'archer') {
+        if (this.state === 'aim') {
+          return { color: '#bfe6ff', label: 'SHOT', kind: 'aim', t: 1 - this.stateTimer / WINDUP.archer };
+        }
+      } else if (t === 'watcher') {
+        if (this.state === 'cast') {
+          return { color: '#d3b0ff', label: 'CAST', kind: 'lock', t: 1 - this.stateTimer / WINDUP.watcher };
+        }
+      }
+      return null;
+    }
+
+    _drawTelegraph(ctx, time, size) {
+      const info = this._tellInfo();
+      if (!info) return;
+      const cx = this.cx;
+      const cy = this.cy - 4;
+      const k = U.clamp(info.t || 0, 0, 1);
+      const pulse = 0.5 + 0.5 * Math.sin(time * 15);
+      const top = this.y + this.h - size * 0.88;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = info.color;
+      ctx.fillStyle = info.color;
+
+      // body halo ring: grows as the blow approaches
+      ctx.globalAlpha = 0.28 + 0.42 * k;
+      ctx.lineWidth = info.active ? 3.2 : 2.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, size * 0.34 + k * size * 0.12 + pulse * 2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // rotating dashed warning ring
+      ctx.globalAlpha = 0.22 + 0.35 * k;
+      ctx.setLineDash([4, 7]);
+      ctx.lineDashOffset = -time * 26;
+      ctx.beginPath();
+      ctx.arc(cx, cy, size * 0.46 + pulse * 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // direction / target indicators
+      if (info.kind === 'line') {
+        const gy = this.type === 'hound' ? this.y + this.h - 3 : this.cy;
+        const ex = cx + this.facing * (this.type === 'hound' ? 230 : 175);
+        ctx.globalAlpha = 0.16 + 0.34 * k;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(cx + this.facing * 8, gy);
+        ctx.lineTo(ex, gy);
+        ctx.stroke();
+        ctx.globalAlpha = 0.3 + 0.45 * k;
+        for (let i = 0; i < 3; i++) {
+          const px = cx + this.facing * (36 + i * 42 + ((time * 55) % 42));
+          ctx.beginPath();
+          ctx.moveTo(px - this.facing * 7, gy - 7);
+          ctx.lineTo(px, gy);
+          ctx.lineTo(px - this.facing * 7, gy + 7);
+          ctx.stroke();
+        }
+      } else if (info.kind === 'aim' && this.aimPoint) {
+        ctx.globalAlpha = 0.14 + 0.3 * k;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([5, 8]);
+        ctx.lineDashOffset = -time * 40;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 6);
+        ctx.lineTo(this.aimPoint.x, this.aimPoint.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const r = 15 + pulse * 2;
+        ctx.globalAlpha = 0.35 + 0.45 * k;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(this.aimPoint.x, this.aimPoint.y, r, 0, Math.PI * 2);
+        ctx.moveTo(this.aimPoint.x - r - 5, this.aimPoint.y);
+        ctx.lineTo(this.aimPoint.x - r + 3, this.aimPoint.y);
+        ctx.moveTo(this.aimPoint.x + r - 3, this.aimPoint.y);
+        ctx.lineTo(this.aimPoint.x + r + 5, this.aimPoint.y);
+        ctx.stroke();
+      } else if (info.kind === 'lock' && this.aimPoint) {
+        const r = 34 - 10 * k + pulse * 3;
+        ctx.globalAlpha = 0.25 + 0.4 * k;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(this.aimPoint.x, this.aimPoint.y, r, time * 1.2, time * 1.2 + Math.PI * 1.35);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(this.aimPoint.x, this.aimPoint.y, r * 0.55, -time * 1.4, -time * 1.4 + Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(this.aimPoint.x, this.aimPoint.y);
+        ctx.globalAlpha = 0.12 + 0.2 * k;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // ink label — explicit, readable at a glance
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.globalAlpha = 0.62 + 0.36 * k;
+      ctx.fillStyle = info.color;
+      ctx.font = '700 9px Georgia, serif';
+      ctx.fillText('! ' + info.label, cx, top - 6);
+      ctx.restore();
+    }
+
+    _drawEnemyBar(ctx, size) {
+      const show = this.dummy || this.health < this.maxHealth || this.playerDist < 250;
+      if (!show) return;
+      const top = this.y + this.h - size * 0.88;
+      const w = this.dummy ? 46 : 38;
+      const x = this.cx - w / 2;
+      const y = top - 2;
+      const ratio = U.clamp(this.health / this.maxHealth, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = 'rgba(4,3,6,0.7)';
+      ctx.fillRect(x - 1, y - 1, w + 2, 4.4);
+      ctx.fillStyle = this.dummy ? '#d8b878' : U.mix(this.cfg.color, '#ff6a5a', 1 - ratio);
+      ctx.fillRect(x, y, w * ratio, 2.6);
+      ctx.strokeStyle = 'rgba(240,230,210,0.22)';
+      ctx.lineWidth = 0.7;
+      ctx.strokeRect(x - 1, y - 1, w + 2, 4.4);
+      if (this.dummy) {
+        ctx.fillStyle = 'rgba(238,222,186,0.55)';
+        ctx.font = '6.5px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('EFFIGY', this.cx, y - 5);
+      }
+      ctx.restore();
+    }
+
     draw(ctx, time) {
       const alpha = this.dead ? Math.max(0, 1 - this.deadTimer * 2) : 1;
       if (alpha <= 0) return;
@@ -240,10 +455,13 @@
 
       // ---- hand-painted SVG creature ----
       const spr = G.Sprites && G.Sprites.enemyName(this.type);
-      if (spr && G.Sprites.has(spr)) {
+      const hasSprite = !!(spr && G.Sprites.has(spr));
+      if (!hasSprite && !this.dead) this._drawTelegraph(ctx, time, this.h * 2.1);
+      if (hasSprite) {
         const feet = this.y + this.h;
-        const bob = Math.sin((time + this.t) * 1.6) * 1.4;
-        const size = this.type === 'hound' ? this.h * 2.2 : this.h * 2.05;
+        const bob = this.type === 'dummy' ? 0 : Math.sin((time + this.t) * 1.6) * 1.4;
+        const size = this.type === 'dummy' ? this.h * 2.25
+          : this.type === 'hound' ? this.h * 2.2 : this.h * 2.05;
         ctx.save();
         ctx.globalAlpha = alpha;
         // grounding shadow
@@ -259,6 +477,7 @@
         aura.addColorStop(1, U.rgba(this.cfg.color, 0));
         ctx.fillStyle = aura;
         ctx.fillRect(this.cx - size * 0.55, this.cy - size * 0.55, size * 1.1, size * 1.1);
+        if (!this.dead) this._drawTelegraph(ctx, time, size);
         G.Sprites.draw(ctx, spr, this.cx, feet + bob, size, size, {
           flip: this.facing < 0,
           alpha: 1
@@ -268,6 +487,9 @@
           ctx.globalAlpha = 0.55;
           G.Sprites.draw(ctx, spr, this.cx, feet + bob, size, size, { flip: this.facing < 0 });
         }
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = alpha;
+        if (!this.dead) this._drawEnemyBar(ctx, size);
         if (this.state === 'slamWind' || this.state === 'dashWind') {
           ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = 0.16 + Math.sin(time * 20) * 0.06;
@@ -776,27 +998,29 @@
       let choice = pool[Math.floor(Math.random() * pool.length)];
       if (dist > 320 && Math.random() < 0.6) choice = this.phase >= 2 ? 'dash' : 'volley';
       if (dist < 130 && Math.random() < 0.55) choice = 'sweep';
-      if (choice === 'summon' && world.enemies.length >= 4) choice = 'volley';
+      if (choice === 'summon' && world.enemies.filter(e => !e.dummy && !e.dead).length >= 4) choice = 'volley';
 
       if (choice === 'slam') {
         this.state = 'slamWind';
-        this.stateTimer = 0.55;
+        this.stateTimer = 0.72;
         G.FX.FloatText.add(this.cx, this.y - 16, '!', { color: '#ff9a6a', size: 22 });
         G.Audio.sfx('roar', { pitch: 1.1, volume: 0.5 });
       } else if (choice === 'dash') {
         this.state = 'dashWind';
-        this.stateTimer = 0.42;
+        this.stateTimer = 0.62;
         G.FX.FloatText.add(this.cx, this.y - 16, '!', { color: '#ffb15c', size: 22 });
       } else if (choice === 'volley') {
         this.state = 'volleyWind';
-        this.stateTimer = 0.38;
+        this.stateTimer = 0.6;
+        G.Audio.sfx('ui', { pitch: 1.2, volume: 0.4 });
       } else if (choice === 'summon') {
         this.state = 'summonWind';
-        this.stateTimer = 0.6;
+        this.stateTimer = 0.8;
         G.Audio.sfx('roar', { pitch: 1.8, volume: 0.4 });
       } else if (choice === 'sweep') {
         this.state = 'sweepWind';
-        this.stateTimer = 0.38;
+        this.stateTimer = 0.6;
+        G.Audio.sfx('swing', { pitch: 0.55, volume: 0.35 });
       }
     }
 
@@ -818,6 +1042,45 @@
         sizeMin: 1.4, sizeMax: 3.4, additive: false
       });
     }
+    _drawBossTell(ctx, time) {
+      const labels = {
+        slamWind: ['SLAM', 0.72], dashWind: ['DASH', 0.62], volleyWind: ['VOLLEY', 0.6],
+        summonWind: ['SUMMON', 0.8], sweepWind: ['SWEEP', 0.6]
+      };
+      const entry = labels[this.state];
+      if (!entry) { this.tellLabel = null; return; }
+      const label = entry[0];
+      const total = entry[1];
+      const k = U.clamp(1 - this.stateTimer / total, 0, 1);
+      const pulse = 0.5 + 0.5 * Math.sin(time * 16);
+      const cx = this.cx, cy = this.cy;
+      this.tellLabel = label;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = this.cfg.aura;
+      ctx.globalAlpha = 0.3 + 0.45 * k;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, this.w * 0.55 + k * 18 + pulse * 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 0.22 + 0.35 * k;
+      ctx.setLineDash([6, 8]);
+      ctx.lineDashOffset = -time * 34;
+      ctx.beginPath();
+      ctx.arc(cx, cy, this.w * 0.7 + pulse * 4, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.globalAlpha = 0.72 + 0.26 * k;
+      ctx.fillStyle = this.cfg.aura;
+      ctx.font = '700 12px Georgia, serif';
+      ctx.fillText('!  ' + label, cx, this.y - this.h * 0.16 - 8);
+      ctx.restore();
+    }
+
     draw(ctx, time) {
       if (this.alpha <= 0) return;
       const s = this.cfg.scale || 1.3;
@@ -881,6 +1144,7 @@
         ctx.fill();
       }
 
+      this._drawBossTell(ctx, time);
       ctx.translate(cx, feet + bob);
       ctx.scale(this.facing, 1);
 
@@ -1167,17 +1431,31 @@
           const ang = Math.atan2(pr.vy, pr.vx);
           ctx.translate(pr.x, pr.y);
           ctx.rotate(ang);
+          ctx.globalAlpha = 0.32;
           ctx.strokeStyle = pr.color;
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 4.5;
           ctx.beginPath();
-          ctx.moveTo(-14, 0);
-          ctx.lineTo(8, 0);
+          ctx.moveTo(-34, 0);
+          ctx.lineTo(-2, 0);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = pr.color;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(-18, 0);
+          ctx.lineTo(9, 0);
           ctx.stroke();
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.moveTo(12, 0); ctx.lineTo(6, -3); ctx.lineTo(6, 3);
+          ctx.moveTo(14, 0); ctx.lineTo(6, -3.4); ctx.lineTo(6, 3.4);
           ctx.closePath();
           ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(-7, 0); ctx.lineTo(-12, -4);
+          ctx.moveTo(-7, 0); ctx.lineTo(-12, 4);
+          ctx.stroke();
         } else if (pr.type === 'wave') {
           const hgt = 22 + Math.sin(time * 20 + pr.x * 0.1) * 5;
           const g = ctx.createLinearGradient(0, pr.y - hgt, 0, pr.y + 14);

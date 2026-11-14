@@ -33,6 +33,7 @@
     dpr: 1,
     time: 0,
     mood: { color: [0.85, 0.74, 0.56], strength: 0.35, bloom: 0.55, grain: 1 },
+    lowFx: false,
     _gpu: null,
     _force: null,
     _perfTime: 0,
@@ -164,6 +165,7 @@
         }
         if (changed) this._applyCanvasSize();
       }
+      this.lowFx = this.mode === 'webgpu' ? this.scale < 1.3 : this.renderScale < 0.72;
     },
 
     fallback(reason) {
@@ -415,6 +417,7 @@ fn fs(in: VSOut) -> @location(0) vec4f {
     textureSample(sceneTex, smp, uv + vec2f(0.0,  t.y)).rgb +
     textureSample(sceneTex, smp, uv + vec2f(0.0, -t.y)).rgb
   ) * 0.25;
+  col = mix(col, blur4, 0.06);
   col += (col - blur4) * 0.22;
 
   let bloom = textureSample(b0, smp, uv).rgb * 0.44 +
@@ -430,6 +433,10 @@ fn fs(in: VSOut) -> @location(0) vec4f {
   let luma = dot(col, vec3f(0.2126, 0.7152, 0.0722));
   col = mix(vec3f(luma), col, 1.06);
   col += vec3f(0.010, 0.012, 0.018) * (1.0 - luma);
+
+  // paper mottling: low-frequency pigment variation over the whole painting
+  let mott = sin(uv.x * 420.0 + sin(uv.y * 310.0)) * sin(uv.y * 360.0 + uv.x * 90.0);
+  col *= 0.985 + (mott * 0.5 + 0.5) * 0.03;
 
   // vignette
   let vd = length(centered * vec2f(1.0, 1.12));

@@ -122,7 +122,7 @@
       p.update(dt, this);
       for (const e of this.enemies) e.update(dt, this);
       for (let i = this.enemies.length - 1; i >= 0; i--) {
-        if (this.enemies[i].dead && this.enemies[i].deadTimer > 1.4) this.enemies.splice(i, 1);
+        if (this.enemies[i].dead && !this.enemies[i].dummy && this.enemies[i].deadTimer > 1.4) this.enemies.splice(i, 1);
       }
       G.Projectiles.update(this.projectiles, dt, this);
       if (this.boss) this.boss.update(dt, this);

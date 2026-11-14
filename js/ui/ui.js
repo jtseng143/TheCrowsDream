@@ -296,6 +296,13 @@
       UI.text(ctx, b.cfg.name.toUpperCase(), bx, by - 10, {
         size: 9.5, spacing: 2.8, color: 'rgba(242,234,216,0.8)'
       });
+      if (b.tellLabel) {
+        const pulse = 0.55 + Math.sin(performance.now() * 0.012) * 0.15;
+        UI.text(ctx, 'INCOMING · ' + b.tellLabel, bx + bw / 2, by - 10, {
+          size: 8.5, spacing: 2.4, align: 'center',
+          color: U.rgba(b.cfg.aura, pulse)
+        });
+      }
       UI.text(ctx, U.roman(b.phase), bx + bw, by - 10, {
         size: 9, spacing: 2, align: 'right', color: U.rgba(b.cfg.aura, 0.7)
       });
@@ -407,6 +414,147 @@
         });
         UI.text(ctx, 'ENTER  ·  HOLD TO PASS', W / 2, H - bh / 2 + 3, {
           size: 8, spacing: 2.6, align: 'center', color: 'rgba(238,230,212,0.22)', font: FONT_MONO
+        });
+      }
+      ctx.restore();
+    }
+  };
+
+  /* ---------------- training prompts ---------------- */
+
+  UI.Tutorial = class {
+    constructor(steps) {
+      this.steps = (steps || []).map(s => Object.assign({}, s, { done: false }));
+      this.index = 0;
+      this.time = 0;
+      this.fade = 0;
+      this.doneFlash = 0;
+      this.active = this.steps.length > 0;
+      this._lastCx = 0;
+    }
+
+    get step() { return this.steps[this.index]; }
+
+    _completed(step, world) {
+      const p = world.player;
+      if (!p) return false;
+      switch (step.action) {
+        case 'move': return Math.abs(p.vx) > 45 || p.cx > step.x + 130;
+        case 'jump': return !p.onGround && p.vy < 0;
+        case 'attack': return p.attackTimer > 0;
+        case 'guard': return p.guarding;
+        case 'dash': return p.dashTimer > 0;
+        case 'heal': return p.healTimer > 0 || G.Input.justPressed('heal') || G.Input.down('heal');
+        case 'gate': return world.bossStarted;
+        default: return false;
+      }
+    }
+
+    update(dt, world) {
+      if (!this.active || !world || !world.player) return;
+      this.time += dt;
+      if (world.bossStarted) { this.active = false; world.level.trainingFocus = null; return; }
+      if (this.doneFlash > 0) this.doneFlash = Math.max(0, this.doneFlash - dt);
+      const p = world.player;
+      this._lastCx = p.cx;
+      let step = this.step;
+      if (!step) { this.active = false; return; }
+      const near = p.cx > step.x - 70;
+      this.fade = U.damp(this.fade, near ? 1 : 0, 8, dt);
+      world.level.trainingFocus = step.id;
+      if (!near) return;
+      if (this._completed(step, world)) {
+        this.doneFlash = 0.9;
+        step.done = true;
+        if (this.index < this.steps.length - 1) {
+          this.index++;
+        } else {
+          this.active = false;
+          UI.toast('TRAINING COMPLETE', { color: '#d8c08a', life: 2.4 });
+        }
+        this.fade = 0;
+      } else if (step.action !== 'gate' && p.cx > step.x + 240) {
+        step.done = true;
+        if (this.index < this.steps.length - 1) this.index++;
+        this.fade = 0;
+      }
+    }
+
+    draw(ctx) {
+      if (!this.active) return;
+      const step = this.step;
+      if (!step) return;
+      const a = U.clamp(this.fade, 0, 1) * (1 - this.doneFlash * 0.15);
+      if (a <= 0.01) return;
+      const w = 560, h = 68;
+      const x = W / 2 - w / 2;
+      const y = 126;
+      ctx.save();
+      ctx.globalAlpha = a;
+      // painted parchment panel with a torn lower edge
+      const bg = ctx.createLinearGradient(0, y, 0, y + h);
+      bg.addColorStop(0, 'rgba(13,11,13,0.88)');
+      bg.addColorStop(1, 'rgba(7,6,9,0.94)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(x + 5, y);
+      ctx.lineTo(x + w - 7, y + 1);
+      ctx.lineTo(x + w, y + 12);
+      ctx.lineTo(x + w - 4, y + h - 5);
+      ctx.lineTo(x + w * 0.68, y + h);
+      ctx.lineTo(x + w * 0.66, y + h - 3);
+      ctx.lineTo(x + w * 0.33, y + h + 1);
+      ctx.lineTo(x + w * 0.31, y + h - 2);
+      ctx.lineTo(x + 3, y + h - 4);
+      ctx.lineTo(x, y + 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(201,162,39,0.28)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // keycap
+      const kx = x + 18, ky = y + 15, kw = 76, kh = 34;
+      const kg = ctx.createLinearGradient(0, ky, 0, ky + kh);
+      kg.addColorStop(0, 'rgba(48,40,31,0.95)');
+      kg.addColorStop(1, 'rgba(20,16,13,0.98)');
+      ctx.fillStyle = kg;
+      ctx.fillRect(kx, ky, kw, kh);
+      ctx.strokeStyle = 'rgba(226,198,132,0.55)';
+      ctx.strokeRect(kx + 0.5, ky + 0.5, kw - 1, kh - 1);
+      ctx.strokeStyle = 'rgba(255,246,220,0.10)';
+      ctx.strokeRect(kx + 3.5, ky + 3.5, kw - 7, kh - 7);
+      UI.text(ctx, step.key, kx + kw / 2, ky + 22, {
+        size: 11, spacing: 1.4, align: 'center', color: '#f3e6c8', font: FONT_MONO
+      });
+
+      UI.text(ctx, 'TRAINING', x + 112, y + 18, {
+        size: 7, spacing: 2.6, color: 'rgba(201,162,39,0.6)', font: FONT_MONO
+      });
+      UI.text(ctx, step.title, x + 112, y + 34, {
+        size: 12, spacing: 2.8, color: '#f4ead3'
+      });
+      UI.text(ctx, step.body, x + 112, y + 50, {
+        size: 9.8, color: 'rgba(232,224,208,0.62)'
+      });
+      UI.text(ctx, step.hint, x + 112, y + 61, {
+        size: 7, spacing: 1.4, color: 'rgba(201,162,39,0.45)', font: FONT_MONO
+      });
+
+      // progress pips
+      for (let i = 0; i < this.steps.length; i++) {
+        const px = x + w - 16 - (this.steps.length - 1 - i) * 10;
+        ctx.fillStyle = i === this.index ? 'rgba(232,205,138,0.85)'
+          : i < this.index ? 'rgba(201,162,39,0.4)' : 'rgba(232,224,208,0.12)';
+        ctx.beginPath();
+        ctx.arc(px, y + h - 9, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (this.doneFlash > 0) {
+        ctx.globalAlpha = Math.min(1, this.doneFlash * 2);
+        UI.text(ctx, '✓', x + w / 2, y - 8, {
+          size: 16, align: 'center', color: '#d8c08a'
         });
       }
       ctx.restore();
@@ -968,6 +1116,9 @@
       ov.addColorStop(1, 'rgba(3,4,7,0.95)');
       ctx.fillStyle = ov;
       ctx.fillRect(0, 0, W, H);
+      if (G.FX && G.FX.Screen && G.FX.Screen.drawWatercolor) {
+        G.FX.Screen.drawWatercolor(ctx, cliffs.theme);
+      }
 
       // branch and crow, high left
       ctx.strokeStyle = 'rgba(5,6,10,0.95)';

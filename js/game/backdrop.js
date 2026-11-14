@@ -14,7 +14,7 @@
     return out;
   })();
 
-  function sky(ctx, theme) {
+  function paintSky(ctx, theme) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, theme.sky[0]);
     g.addColorStop(0.52, U.mix(theme.sky[0], theme.sky[1], 0.42));
@@ -22,12 +22,66 @@
     g.addColorStop(1, U.mix(theme.sky[1], '#05060a', 0.35));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
+
+    // Watercolour glazes: broad, translucent pigment blooms rather than flat sky.
+    const washes = [
+      { x: 0.18, y: 0.22, rx: 0.42, ry: 0.3, a: 0.075, c: theme.accent },
+      { x: 0.78, y: 0.18, rx: 0.38, ry: 0.28, a: 0.065, c: theme.sky[1] },
+      { x: 0.56, y: 0.54, rx: 0.5, ry: 0.3, a: 0.05, c: theme.accent },
+      { x: 0.28, y: 0.62, rx: 0.36, ry: 0.2, a: 0.045, c: theme.far },
+      { x: 0.86, y: 0.62, rx: 0.3, ry: 0.22, a: 0.04, c: theme.mid }
+    ];
+    for (const wsh of washes) {
+      const wg = ctx.createRadialGradient(W * wsh.x, H * wsh.y, 4, W * wsh.x, H * wsh.y, W * wsh.rx);
+      wg.addColorStop(0, U.rgba(wsh.c, wsh.a));
+      wg.addColorStop(0.55, U.rgba(wsh.c, wsh.a * 0.45));
+      wg.addColorStop(1, U.rgba(wsh.c, 0));
+      ctx.fillStyle = wg;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Soft horizontal cloud washes.
+    ctx.save();
+    for (let i = 0; i < 3; i++) {
+      const cy = H * (0.2 + i * 0.15);
+      const ch = H * (0.08 + i * 0.03);
+      const cg = ctx.createLinearGradient(0, cy - ch, 0, cy + ch);
+      cg.addColorStop(0, 'rgba(255,255,255,0)');
+      cg.addColorStop(0.5, U.rgba(theme.accent, 0.035 + i * 0.012));
+      cg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.moveTo(-40, cy);
+      for (let x = -40; x <= W + 60; x += 42) {
+        ctx.lineTo(x, cy - Math.sin(x * 0.0065 + i * 2.1) * ch * 0.4 - Math.sin(x * 0.017 + i) * ch * 0.16);
+      }
+      ctx.lineTo(W + 60, cy + ch);
+      ctx.lineTo(-40, cy + ch);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
     const hg = ctx.createRadialGradient(W * 0.56, H * 0.78, 20, W * 0.56, H * 0.78, W * 0.72);
     hg.addColorStop(0, U.rgba(theme.accent, 0.13));
     hg.addColorStop(0.4, U.rgba(theme.accent, 0.045));
     hg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = hg;
     ctx.fillRect(0, 0, W, H);
+  }
+
+  const SKY_CACHE = {};
+  function sky(ctx, theme, key) {
+    const k = key || (theme.sky[0] + '|' + theme.sky[1] + '|' + theme.accent);
+    let cache = SKY_CACHE[k];
+    if (!cache) {
+      cache = document.createElement('canvas');
+      cache.width = W;
+      cache.height = H;
+      paintSky(cache.getContext('2d'), theme);
+      SKY_CACHE[k] = cache;
+    }
+    ctx.drawImage(cache, 0, 0, W, H);
   }
 
   function stars(ctx, time, alpha) {
@@ -527,7 +581,7 @@
       });
       th.far = U.mix(th.far, th.sky[1], 0.4);
       th.mid = U.mix(th.mid, '#05060a', 0.25);
-      sky(ctx, th);
+      sky(ctx, th, 'dream');
       stars(ctx, time, 0.7);
       celestial(ctx, 'cliffs', th, time);
       rays(ctx, th.accent, time, 3);
@@ -578,15 +632,83 @@
       ctx.fillRect(0, H * 0.66, W, H * 0.34);
     },
 
+    drawVista(ctx, dungeon, cam, time) {
+      if (!G.Sprites) return;
+      if (G.Gfx && G.Gfx.lowFx) return;
+      const id = dungeon.id;
+      const th = dungeon.theme;
+      if (!this._vista) {
+        this._vista = {
+          key: '', camX: -9999, time: -99,
+          canvas: document.createElement('canvas')
+        };
+        this._vista.canvas.width = W;
+        this._vista.canvas.height = H;
+      }
+      const v = this._vista;
+      const key = id;
+      const needs = v.key !== key || Math.abs(cam.x - v.camX) > 18;
+      if (needs) {
+        v.key = key;
+        v.camX = cam.x;
+        v.time = time;
+        const vc = v.canvas.getContext('2d');
+        vc.setTransform(1, 0, 0, 1, 0, 0);
+        vc.clearRect(0, 0, W, H);
+        this._paintVista(vc, dungeon, cam, time);
+      }
+      ctx.drawImage(v.canvas, 0, 0, W, H);
+    },
+
+    _paintVista(ctx, dungeon, cam, time) {
+      const id = dungeon.id;
+      const th = dungeon.theme;
+      const layer = (name, par, w, h, alpha, feet) => {
+        if (!G.Sprites.has(name)) return;
+        const period = w * 0.82;
+        const off = U.wrap(cam.x * par, period);
+        for (let k = -1; k <= 1; k++) {
+          const cx = W / 2 - off + k * period;
+          if (cx < -w * 0.6 || cx > W + w * 0.6) continue;
+          G.Sprites.draw(ctx, name, cx, H + feet, w, h, { alpha });
+        }
+      };
+
+      if (id === 'cliffs' || id === 'village') {
+        layer('landscape-mountains', 0.022, 2520, 790, 0.58, 42);
+      } else if (id === 'throne' || id === 'catacombs') {
+        layer('architecture-hall', 0.038, 2380, 1010, id === 'catacombs' ? 0.3 : 0.44, 82);
+      } else if (id === 'foundry') {
+        layer('architecture-ruins', 0.04, 2280, 820, 0.42, 78);
+      } else if (id === 'cistern') {
+        layer('architecture-hall', 0.032, 2420, 1050, 0.28, 92);
+      }
+
+      // A soft cloud-sea band anchors the vista and hides its lower edge.
+      const cy = H * 0.63;
+      const cg = ctx.createLinearGradient(0, cy - 50, 0, cy + 80);
+      cg.addColorStop(0, 'rgba(220,214,205,0)');
+      cg.addColorStop(0.45, U.rgba(th.accent, 0.055));
+      cg.addColorStop(1, 'rgba(220,214,205,0)');
+      ctx.fillStyle = cg;
+      ctx.fillRect(0, cy - 50, W, 130);
+      const gl = ctx.createRadialGradient(W * 0.5, H * 0.72, 30, W * 0.5, H * 0.72, W * 0.7);
+      gl.addColorStop(0, U.rgba(th.accent, 0.045));
+      gl.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gl;
+      ctx.fillRect(0, 0, W, H);
+    },
+
     drawBack(ctx, dungeon, cam, time) {
       const base = dungeon.theme;
       const th = Object.assign({}, base);
       th.far = U.mix(base.far, base.sky[1], 0.38);
       th.mid = U.mix(base.mid, '#05060a', 0.22);
       const id = dungeon.id;
-      sky(ctx, th);
+      sky(ctx, th, id);
       if (id === 'cliffs' || id === 'village' || id === 'catacombs') stars(ctx, time, id === 'village' ? 0.18 : id === 'catacombs' ? 0.3 : 0.65);
       celestial(ctx, id, th, time);
+      this.drawVista(ctx, dungeon, cam, time);
 
       const farFn = FAR[id] || FAR.throne;
       const midFn = MID[id] || MID.throne;

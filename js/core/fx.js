@@ -285,8 +285,64 @@
       }
     },
 
-    _grain: null,
-    _grainCtx: null,
+    _paper: null,
+    _paperCtx: null,
+    _ensurePaper(ctx) {
+      if (this._paper && this._paperCtx === ctx) return;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const g = c.getContext('2d');
+      const img = g.createImageData(W, H);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const n = 196 + Math.random() * 59;
+        img.data[i] = n;
+        img.data[i + 1] = n * 0.985;
+        img.data[i + 2] = n * 0.94;
+        img.data[i + 3] = 8 + Math.random() * 18;
+      }
+      g.putImageData(img, 0, 0);
+      // fibres and pigment flecks
+      g.globalAlpha = 0.10;
+      for (let i = 0; i < 140; i++) {
+        g.strokeStyle = i % 2 ? '#fffaf0' : '#6a5a46';
+        g.lineWidth = Math.random() * 1.2;
+        g.beginPath();
+        const x = Math.random() * W, y = Math.random() * H;
+        g.moveTo(x, y);
+        g.quadraticCurveTo(x + Math.random() * 60 - 30, y + Math.random() * 30 - 15, x + Math.random() * 120 - 60, y + Math.random() * 50 - 25);
+        g.stroke();
+      }
+      g.globalAlpha = 0.14;
+      for (let i = 0; i < 220; i++) {
+        g.fillStyle = Math.random() < 0.5 ? '#fff' : '#4a3a2a';
+        g.beginPath();
+        g.arc(Math.random() * W, Math.random() * H, Math.random() * 2.4, 0, Math.PI * 2);
+        g.fill();
+      }
+      // pooled pigment at the corners, baked into the same overlay
+      g.globalCompositeOperation = 'multiply';
+      for (const [cx, cy, rx] of [[0, 0, 340], [W, 0, 340], [0, H, 340], [W, H, 340]]) {
+        const rg = g.createRadialGradient(cx, cy, 2, cx, cy, rx);
+        rg.addColorStop(0, 'rgba(92,76,70,0.18)');
+        rg.addColorStop(1, 'rgba(92,76,70,0)');
+        g.fillStyle = rg;
+        g.fillRect(0, 0, W, H);
+      }
+      this._paper = c;
+      this._paperCtx = ctx;
+    },
+
+    drawWatercolor(ctx, theme) {
+      if (G.Gfx && G.Gfx.lowFx) return;
+      this._ensurePaper(ctx);
+      if (!this._paper) return;
+      ctx.save();
+      // single pre-baked paper/pigment layer — much cheaper than tiling a pattern
+      ctx.globalCompositeOperation = 'soft-light';
+      ctx.globalAlpha = 0.62;
+      ctx.drawImage(this._paper, 0, 0, W, H);
+      ctx.restore();
+    },
     drawGrain(ctx) {
       if (!this._grain || this._grainCtx !== ctx) {
         const c = document.createElement('canvas');

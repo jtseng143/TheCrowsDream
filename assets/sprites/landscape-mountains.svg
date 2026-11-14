@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 900" width="1920" height="900">
+  <defs>
+    <linearGradient id="range1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8f9e" stop-opacity="0.55"/><stop offset="1" stop-color="#3b4a5a" stop-opacity="0.25"/></linearGradient>
+    <linearGradient id="range2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#596b7c" stop-opacity="0.7"/><stop offset="1" stop-color="#263342" stop-opacity="0.4"/></linearGradient>
+    <linearGradient id="range3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c4a5b" stop-opacity="0.85"/><stop offset="1" stop-color="#141c27" stop-opacity="0.7"/></linearGradient>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8dfd0" stop-opacity="0.18"/><stop offset="0.5" stop-color="#cfc8c0" stop-opacity="0.14"/><stop offset="1" stop-color="#aab4bd" stop-opacity="0"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6eef2" stop-opacity="0.45"/><stop offset="1" stop-color="#8fb4c4" stop-opacity="0.05"/></linearGradient>
+    <radialGradient id="moon" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff6de" stop-opacity="0.75"/><stop offset="0.3" stop-color="#f3e2bd" stop-opacity="0.26"/><stop offset="1" stop-color="#f3e2bd" stop-opacity="0"/></radialGradient>
+    <linearGradient id="castle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c3a4b"/><stop offset="1" stop-color="#15131d"/></linearGradient>
+  </defs>
+  <!-- moon / sun glow -->
+  <circle cx="1460" cy="180" r="230" fill="url(#moon)"/>
+  <circle cx="1460" cy="180" r="54" fill="#f6ecd6" fill-opacity="0.4"/>
+  <!-- farthest range -->
+  <path d="M0 610 L120 520 L240 560 L360 450 L500 540 L650 420 L800 530 L960 380 L1120 510 L1260 430 L1400 520 L1540 440 L1680 540 L1810 470 L1920 560 L1920 900 L0 900 Z" fill="url(#range1)"/>
+  <!-- mist behind -->
+  <path d="M0 600 C200 570 360 620 540 590 C720 560 880 610 1060 585 C1240 560 1420 610 1600 585 C1740 566 1840 590 1920 575 L1920 660 C1760 640 1620 680 1440 655 C1260 630 1100 680 900 655 C700 630 540 680 360 650 C220 628 100 650 0 640 Z" fill="url(#cloud)"/>
+  <!-- middle range -->
+  <path d="M0 690 L150 590 L280 650 L430 530 L580 640 L720 540 L880 660 L1040 560 L1200 650 L1360 560 L1500 650 L1660 575 L1800 660 L1920 600 L1920 900 L0 900 Z" fill="url(#range2)"/>
+  <!-- cloud sea -->
+  <path d="M0 700 C180 680 300 720 480 700 C660 680 820 725 1000 700 C1180 675 1340 720 1520 698 C1680 678 1820 710 1920 695 L1920 790 C1780 770 1660 800 1500 780 C1320 758 1180 800 1000 778 C820 756 680 800 500 778 C340 758 180 790 0 772 Z" fill="url(#cloud)" opacity="0.8"/>
+  <!-- near range -->
+  <path d="M0 820 L140 700 L260 760 L420 640 L560 740 L700 660 L840 780 L980 690 L1120 780 L1280 690 L1440 790 L1600 710 L1740 800 L1860 730 L1920 780 L1920 900 L0 900 Z" fill="url(#range3)"/>
+  <!-- distant citadel on the far peak -->
+  <g transform="translate(920 330)" fill="url(#castle)" opacity="0.8">
+    <path d="M-95 65 L-95 20 L-80 20 L-80 -6 L-62 -6 L-62 18 L-42 18 L-42 -28 L-24 -52 L-6 -28 L-6 16 L14 16 L14 -14 L30 -14 L30 16 L48 16 L48 -38 L64 -58 L80 -38 L80 18 L96 18 L96 65 Z"/>
+    <path d="M-24 -52 L-24 -86 L-6 -104 L12 -86 L12 -52 Z" opacity="0.85"/>
+    <path d="M42 -70 L48 -92 L54 -70 M-78 -30 L-72 -48 L-66 -30" fill="none" stroke="#5d5868" stroke-width="2"/>
+    <g fill="#e8d3a2" opacity="0.35">
+      <rect x="-76" y="34" width="5" height="10"/><rect x="-56" y="38" width="5" height="10"/>
+      <rect x="-30" y="30" width="5" height="11"/><rect x="60" y="34" width="5" height="10"/>
+    </g>
+    <path d="M-42 -28 L-42 18 M-6 -28 L-6 16 M48 -38 L48 16" stroke="#0d0b12" stroke-opacity="0.4" stroke-width="2"/>
+  </g>
+  <!-- waterfall from a high lake -->
+  <g opacity="0.55">
+    <path d="M648 504 C660 560 656 660 642 748 C654 754 668 754 680 746 C670 656 674 560 668 508 Z" fill="url(#water)"/>
+    <path d="M656 520 C662 600 660 676 652 742" stroke="#e9f7f8" stroke-opacity="0.3" stroke-width="2" fill="none"/>
+  </g>
+  <!-- birds -->
+  <g stroke="#2b2b38" stroke-opacity="0.6" stroke-width="2.4" fill="none" stroke-linecap="round">
+    <path d="M1240 300 C1252 288 1264 288 1274 300 C1284 288 1296 288 1308 300"/>
+    <path d="M1150 260 C1158 252 1166 252 1174 260 C1182 252 1190 252 1198 260"/>
+    <path d="M1350 340 C1358 332 1366 332 1374 340 C1382 332 1390 332 1398 340"/>
+  </g>
+  <!-- mist streaks -->
+  <g stroke="#e7dfd2" stroke-opacity="0.08" stroke-width="3" fill="none">
+    <path d="M120 740 C300 720 480 750 660 730 C840 710 1020 745 1200 725"/>
+    <path d="M500 800 C680 780 860 810 1040 790 C1220 770 1400 805 1580 785"/>
+  </g>
+</svg>

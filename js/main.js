@@ -17,6 +17,7 @@
     farewell: null,
     pause: null,
     ending: null,
+    tutorial: null,
     showControls: 0,
     deathTimer: 0,
     canvas: null,
@@ -174,6 +175,7 @@
         relicItem,
         onEvent: (e) => this.onWorldEvent(e)
       });
+      this.tutorial = this.world.level.training ? new UI.Tutorial(this.world.level.trainingSteps) : null;
       this.run.dungeon = id;
       this.showControls = Math.max(this.showControls, 1);
       this.saveGame();
@@ -414,6 +416,7 @@
       this.pause = null;
       this.ending = null;
       this.memory = null;
+      this.tutorial = null;
       this.checkSave();
       G.FX.Screen.setFade(0);
       G.FX.Screen.vignette = 0.5;
@@ -513,6 +516,7 @@
         return;
       }
       if (this.run) this.run.time += dt;
+      if (this.tutorial) this.tutorial.update(dt, this.world);
       if (this.world) {
         const hit = G.FX.Screen.hitstop > 0;
         this.world.update(hit ? dt * 0.18 : dt);
@@ -558,6 +562,8 @@
         else if (this.state === 'cutscene' || this.state === 'ending' || this.state === 'memory') {
           G.Backdrop.drawDream(ctx, this.cutscene ? this.cutscene.time || 0 : (G.Gfx && G.Gfx.time) || 0, G.Dungeons.get('cliffs').theme);
         }
+        const wcTheme = this.world ? this.world.level.dungeon.theme : G.Dungeons.get('cliffs').theme;
+        if (G.FX.Screen.drawWatercolor) G.FX.Screen.drawWatercolor(ctx, wcTheme);
 
         if (this.world) {
           if (this.state !== 'death' && this.state !== 'pause' && this.state !== 'memory' && this.state !== 'ending') {
@@ -566,6 +572,7 @@
           }
         }
         if (this.state === 'play' || this.state === 'cutscene') UI.drawWhisper(ctx);
+        if (this.tutorial && this.state === 'play') this.tutorial.draw(ctx);
         UI.drawToasts(ctx);
         if (this.state === 'cutscene' && this.cutscene) this.cutscene.draw(ctx);
         if (this.state === 'farewell' && this.farewell) this.farewell.draw(ctx);
