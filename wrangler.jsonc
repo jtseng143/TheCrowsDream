@@ -2,6 +2,9 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "the-crows-dream",
   "compatibility_date": "2025-06-01",
+  "build": {
+    "command": "node tools/build.js"
+  },
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",

@@ -54,11 +54,12 @@ npm run deploy       # builds dist/ and runs wrangler deploy
 npm run dev          # builds dist/ and runs wrangler dev
 ```
 
-`npm run build` copies only the playable files (`index.html`, `css/`, `js/`, `_headers`, `.nojekyll`) into `dist/`. `wrangler.jsonc` serves that folder, so `node_modules`, `README.md`, `serve.js` and tooling never reach the edge:
+`npm run build` copies only the playable files (`index.html`, `css/`, `js/`, `_headers`, `.nojekyll`) into `dist/`. `wrangler.jsonc` serves that folder **and builds it automatically**, so a bare `npx wrangler deploy` also works — no separate build step is required in the Cloudflare dashboard:
 
 ```jsonc
 {
   "name": "the-crows-dream",
+  "build": { "command": "node tools/build.js" },
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
@@ -67,6 +68,8 @@ npm run dev          # builds dist/ and runs wrangler dev
   "observability": { "enabled": true }
 }
 ```
+
+This keeps `node_modules`, `README.md`, `serve.js` and tooling out of the upload. `dist/` is generated and git-ignored.
 
 `_headers` sets conservative cache and security headers. First deploy needs `npx wrangler login` (or `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` in CI). Validate without uploading via `npm run build && npx wrangler deploy --dry-run`.
 
@@ -92,7 +95,9 @@ npm start              # http://localhost:8080 (serve.js)
 python3 -m http.server 8080
 ```
 
-If a host shows a directory listing or a 404 instead of the title screen, its document root is pointing at the wrong folder — it must serve the repository root where `index.html` lives. The game now shows a readable on-screen error instead of a black screen when a script fails to load.
+If a host shows a directory listing or a 404 instead of the title screen, its document root is pointing at the wrong folder — it must serve the repository root where `index.html` lives, or the generated `dist/`. The game now shows a readable on-screen error instead of a black screen when a script fails to load.
+
+**Cloudflare error: `The directory specified by the "assets.directory" field ... does not exist: /opt/buildhome/repo/dist`** — this happened when the dashboard deploy command was `npx wrangler deploy` but no build ran. The config now includes `build.command`, so the next deploy from this repository creates `dist/` automatically. If you still see it, confirm the deploy command is `npx wrangler deploy` (not `wrangler deploy` run from a subdirectory) and that the repository root contains `wrangler.jsonc` and `tools/build.js`.
 
 ---
 
