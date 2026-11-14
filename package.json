@@ -1,0 +1,12 @@
+{
+  "name": "the-crows-dream",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A side-scrolling elegy: defeat the Sovereign, then carry what you can back home.",
+  "scripts": {
+    "start": "node serve.js",
+    "serve": "node serve.js 8080"
+  },
+  "keywords": ["game", "canvas", "platformer", "roguelite", "narrative"],
+  "license": "MIT"
+}
