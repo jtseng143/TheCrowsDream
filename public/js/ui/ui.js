@@ -760,21 +760,34 @@
         : [{ id: 'title', label: 'RETURN TO TITLE' }];
     }
 
+    advanceLine() {
+      const line = this.lines[this.index] || '';
+      if (this.reveal < line.length) { this.reveal = line.length; return; }
+      if (this.index < this.lines.length - 1) {
+        this.index++;
+        this.reveal = 0;
+        G.Audio.sfx('ui');
+      } else {
+        this.phase = 'choice';
+        this.hold = 0;
+        G.Audio.sfx('confirm', { volume: 0.6 });
+      }
+    }
+
     update(dt) {
       this.time += dt;
       if (this.phase === 'lines') {
         const line = this.lines[this.index] || '';
-        this.reveal = Math.min(line.length, this.reveal + dt * 34);
+        const held = G.Input.down('confirm');
+        this.reveal = Math.min(line.length, this.reveal + dt * (held ? 120 : 34));
         if (G.Input.justPressed('confirm')) {
-          if (this.reveal < line.length) this.reveal = line.length;
-          else if (this.index < this.lines.length - 1) {
-            this.index++;
-            this.reveal = 0;
-            G.Audio.sfx('ui');
-          } else {
-            this.phase = 'choice';
-            G.Audio.sfx('confirm', { volume: 0.6 });
-          }
+          this.advanceLine();
+          this.hold = 0;
+        } else if (held && this.reveal >= line.length) {
+          this.hold = (this.hold || 0) + dt;
+          if (this.hold > 0.5) { this.hold = 0; this.advanceLine(); }
+        } else {
+          this.hold = 0;
         }
         return null;
       }
@@ -1134,14 +1147,17 @@
       }
       this.fade = Math.min(1, this.fade + dt * 2.2);
       this.reveal += dt * 30;
+      const held = G.Input.down('confirm');
+      if (held) this.reveal += dt * 90;
+      const total = this.allText.length;
       if (G.Input.justPressed('confirm') || G.Input.justPressed('interact')) {
-        const total = this.allText.length;
-        if (this.reveal < total) {
-          this.reveal = total;
-        } else {
-          this.closing = 0.5;
-          G.Audio.sfx('ui', { volume: 0.5 });
-        }
+        if (this.reveal < total) this.reveal = total;
+        else { this.closing = 0.5; G.Audio.sfx('ui', { volume: 0.5 }); }
+      } else if (held && this.reveal >= total) {
+        this.holdClose = (this.holdClose || 0) + dt;
+        if (this.holdClose > 0.6) { this.holdClose = 0; this.closing = 0.5; G.Audio.sfx('ui', { volume: 0.5 }); }
+      } else {
+        this.holdClose = 0;
       }
       return false;
     }
