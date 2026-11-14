@@ -387,8 +387,8 @@
             size: 10.5, spacing: 3, align: 'center', color: 'rgba(238,230,212,0.42)'
           });
         }
-        UI.text(ctx, 'ENTER', W / 2, H - bh / 2 + 3, {
-          size: 8, spacing: 3.2, align: 'center', color: 'rgba(238,230,212,0.3)', font: FONT_MONO
+        UI.text(ctx, 'ENTER  ·  HOLD TO PASS', W / 2, H - bh / 2 + 3, {
+          size: 8, spacing: 2.6, align: 'center', color: 'rgba(238,230,212,0.3)', font: FONT_MONO
         });
       } else {
         const bh = H * 0.1;
@@ -405,8 +405,8 @@
         UI.text(ctx, this.i + 1 + ' / ' + this.pages.length, W - 118, H - bh / 2 + 3, {
           size: 8, spacing: 2.4, align: 'right', color: 'rgba(238,230,212,0.28)', font: FONT_MONO
         });
-        UI.text(ctx, 'ENTER', W / 2, H - bh / 2 + 3, {
-          size: 8, spacing: 3.2, align: 'center', color: 'rgba(238,230,212,0.22)', font: FONT_MONO
+        UI.text(ctx, 'ENTER  ·  HOLD TO PASS', W / 2, H - bh / 2 + 3, {
+          size: 8, spacing: 2.6, align: 'center', color: 'rgba(238,230,212,0.22)', font: FONT_MONO
         });
       }
       ctx.restore();
