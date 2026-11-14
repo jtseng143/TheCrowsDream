@@ -16,11 +16,11 @@ No engines, no libraries, no asset files. Every silhouette, gradient, note and s
 npm start            # http://localhost:8080
 # or:
 node serve.js 8080
-# or any static server pointed at public/
-python3 -m http.server 8080 --directory public
+# or any static server pointed at the repository root:
+python3 -m http.server 8080
 ```
 
-You can also open `public/index.html` directly — the game uses classic scripts, so `file://` works.
+You can also open `index.html` directly — the game uses classic scripts, so `file://` works.
 
 Click or press any key on the black card to enable audio. `M` mutes.
 
@@ -44,27 +44,55 @@ Menus accept arrows, `Enter`, and the mouse.
 
 ## Deploying to Cloudflare
 
-The game is a static site in `public/`, deployed as a **Cloudflare Worker with static assets** (no server code needed).
+The game is a static site **at the repository root** (`index.html` is the entry point). That means it works on any host without a build step: Cloudflare Workers, Cloudflare Pages, GitHub Pages, Netlify, or `python3 -m http.server`.
+
+### Cloudflare Workers (recommended)
 
 ```bash
 npm install          # installs wrangler
-npm run deploy       # wrangler deploy
-npm run dev          # local wrangler dev server
+npm run deploy       # builds dist/ and runs wrangler deploy
+npm run dev          # builds dist/ and runs wrangler dev
 ```
 
-`wrangler.jsonc` is already configured:
+`npm run build` copies only the playable files (`index.html`, `css/`, `js/`, `_headers`, `.nojekyll`) into `dist/`. `wrangler.jsonc` serves that folder, so `node_modules`, `README.md`, `serve.js` and tooling never reach the edge:
 
 ```jsonc
 {
   "name": "the-crows-dream",
-  "assets": { "directory": "./public", "not_found_handling": "single-page-application" },
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "single-page-application"
+  },
   "observability": { "enabled": true }
 }
 ```
 
-- First deploy: `npx wrangler login` (or set `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` for CI).
-- `public/_headers` sets conservative cache and security headers.
-- No build step, no bindings, no environment variables — the entire game ships as static files. `wrangler deploy --dry-run` validates the bundle.
+`_headers` sets conservative cache and security headers. First deploy needs `npx wrangler login` (or `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` in CI). Validate without uploading via `npm run build && npx wrangler deploy --dry-run`.
+
+### Cloudflare Pages (Git integration)
+
+If you connect the repository in the Cloudflare dashboard instead:
+
+- Framework preset: **None**
+- Build command: **`npm run build`**
+- **Build output directory: `dist`**
+
+(Alternatively, leave the build command empty and set the output directory to `/`, since `index.html` is also at the repository root.)
+
+### GitHub Pages
+
+Settings → Pages → Deploy from a branch → `main` → `/ (root)`. A `.nojekyll` file is included so the `js/`, `css/` and `_headers` paths are served verbatim.
+
+### Any static server
+
+```bash
+npm start              # http://localhost:8080 (serve.js)
+# or
+python3 -m http.server 8080
+```
+
+If a host shows a directory listing or a 404 instead of the title screen, its document root is pointing at the wrong folder — it must serve the repository root where `index.html` lives. The game now shows a readable on-screen error instead of a black screen when a script fails to load.
 
 ---
 
@@ -135,24 +163,25 @@ In New Game + the same wisps are Wren's reading of the old man's journal, and th
 ## Code map
 
 ```
-public/index.html         page shell + canvas
-public/css/main.css       letterboxed frame, boot overlay
+index.html         page shell + canvas
+css/main.css       letterboxed frame, boot overlay
 wrangler.jsonc            Cloudflare Worker + static assets config
 serve.js                  zero-dependency local static server
-public/js/core/util.js    math, seeded RNG, colour helpers
-public/js/core/input.js   keyboard / pointer with edge detection
-public/js/core/audio.js   procedural music (drones, plucks, drums) and SFX
-public/js/core/fx.js      camera, particles, floating text, screen effects
-public/js/data/items.js   the seven relics, effects and vector icons
-public/js/data/story.js   memories, whispers, reflections, epilogues
-public/js/data/dungeons.js dungeons, bosses, palettes, chapter + intro text
-public/js/game/backdrop.js painted parallax skies, ruins, arches, ridges
-public/js/game/level.js   deterministic generation + painted terrain
-public/js/game/player.js  physics, combat, status effects, the knight
-public/js/game/enemy.js   four enemy behaviours, five wardens, projectiles
-public/js/game/world.js   runtime, combat, lighting, story triggers
-public/js/ui/ui.js        HUD, dialogue, memory vignettes, farewell, menus
-public/js/main.js         scene flow, saves, New Game +, game loop
+tools/build.js            copies the playable site into dist/ for deploys
+js/core/util.js    math, seeded RNG, colour helpers
+js/core/input.js   keyboard / pointer with edge detection
+js/core/audio.js   procedural music (drones, plucks, drums) and SFX
+js/core/fx.js      camera, particles, floating text, screen effects
+js/data/items.js   the seven relics, effects and vector icons
+js/data/story.js   memories, whispers, reflections, epilogues
+js/data/dungeons.js dungeons, bosses, palettes, chapter + intro text
+js/game/backdrop.js painted parallax skies, ruins, arches, ridges
+js/game/level.js   deterministic generation + painted terrain
+js/game/player.js  physics, combat, status effects, the knight
+js/game/enemy.js   four enemy behaviours, five wardens, projectiles
+js/game/world.js   runtime, combat, lighting, story triggers
+js/ui/ui.js        HUD, dialogue, memory vignettes, farewell, menus
+js/main.js         scene flow, saves, New Game +, game loop
 ```
 
 ### Technical notes

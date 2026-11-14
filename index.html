@@ -14,8 +14,40 @@
     <canvas id="game" width="960" height="540" aria-label="The Crow's Dream game canvas"></canvas>
     <div id="boot">
       <div class="boot-sub">press any key</div>
+      <div id="boot-error"></div>
     </div>
+    <noscript>
+      <div id="noscript">This game needs JavaScript enabled.</div>
+    </noscript>
   </div>
+
+  <script>
+    (function () {
+      function showBootError(message) {
+        var el = document.getElementById('boot-error');
+        var boot = document.getElementById('boot');
+        if (!el) return;
+        if (boot) {
+          boot.classList.remove('hidden');
+          boot.style.pointerEvents = 'auto';
+        }
+        el.textContent = 'Could not start: ' + message;
+        el.style.display = 'block';
+      }
+      window.__bootError = showBootError;
+      window.addEventListener('error', function (e) {
+        if (!window.__CROWS) showBootError((e && e.message) || 'script error');
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        if (!window.__CROWS) showBootError((e && e.reason && (e.reason.message || e.reason)) || 'promise rejection');
+      });
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          if (!window.__CROWS) showBootError('the game scripts did not run');
+        }, 6000);
+      });
+    })();
+  </script>
 
   <script src="js/core/util.js"></script>
   <script src="js/core/input.js"></script>

@@ -6,8 +6,9 @@
   "scripts": {
     "start": "node serve.js",
     "serve": "node serve.js 8080",
-    "dev": "npx wrangler dev",
-    "deploy": "npx wrangler deploy"
+    "build": "node tools/build.js",
+    "dev": "node tools/build.js && npx wrangler dev",
+    "deploy": "node tools/build.js && npx wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4.20.0"

@@ -589,17 +589,19 @@
   function startAudio() {
     if (started) return;
     started = true;
-    G.Audio.init();
-    G.Audio.resume();
-    G.Audio.playMusic(Game.state === 'title' ? 'title' : 'throne');
     const boot = document.getElementById('boot');
     if (boot) {
       boot.classList.add('hidden');
-      setTimeout(() => { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 240);
+      setTimeout(() => { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 300);
+    }
+    try {
+      G.Audio.init();
+      G.Audio.resume();
+      G.Audio.playMusic(Game.state === 'title' ? 'title' : 'throne');
+    } catch (err) {
+      console.warn('Audio could not start; continuing without sound.', err);
     }
     G.Input.pressed = Object.create(null);
-    const hint = document.getElementById('hint');
-    if (hint) setTimeout(() => hint.classList.add('fade'), 12000);
   }
 
   function loop(now) {
@@ -622,7 +624,17 @@
     const canvas = document.getElementById('game');
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { alpha: false });
-    Game.init(canvas, ctx);
+    if (!ctx) {
+      if (window.__bootError) window.__bootError('Canvas 2D is not available in this browser.');
+      return;
+    }
+    try {
+      Game.init(canvas, ctx);
+    } catch (err) {
+      console.error(err);
+      if (window.__bootError) window.__bootError(err.message || String(err));
+      return;
+    }
     window.addEventListener('keydown', startAudio);
     window.addEventListener('pointerdown', startAudio);
     window.addEventListener('blur', () => { last = 0; });
